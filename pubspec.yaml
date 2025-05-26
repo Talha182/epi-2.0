@@ -1,0 +1,84 @@
+name: epi
+description: "A new Flutter project."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  get: ^4.6.6
+  get_storage: ^2.1.1
+  animate_do: ^3.3.6
+  flutter_gif: ^0.0.4
+  flutter_svg: ^2.0.17
+  video_player: ^2.9.2
+  chewie: ^1.10.0
+  pin_code_fields: ^8.0.1
+  animated_text_kit: ^4.2.3
+  showcaseview: ^4.0.1
+  shared_preferences: ^2.5.2
+  google_fonts: ^6.2.1
+  persistent_bottom_nav_bar: ^6.2.1
+  floor: ^1.5.0
+  build_runner: ^2.4.13
+  floor_generator: ^1.5.0
+  sqflite: ^2.4.1
+  flip_card: ^0.7.0
+  carousel_slider: ^5.0.0
+#  syncfusion_flutter_charts: 22.2.8
+  knob_widget: ^1.0.3
+  emoji_picker_flutter: ^4.3.0
+  chat_bubbles: ^1.5.0
+  flutter_html: ^3.0.0-beta.2
+  flutter_staggered_animations: ^1.1.1
+  photo_view: ^0.15.0
+  dropdown_button2: ^2.3.9
+  flutter_animate: ^4.5.2
+  audioplayers: ^6.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+flutter:
+
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/data/
+    - assets/comicMod1/
+    - assets/flashMod1/
+    - assets/flashMod2/
+    - assets/spot1Mod1/
+    - assets/spot2Mod1/
+    - assets/spotMod2/
+    - assets/spotMod3/
+    - assets/knobGame/
+    - assets/chainGame/
+    - assets/comicMod2/
+    - assets/arrangementGame/
+    - assets/videos/welcome.mp4
+    - assets/videos/1video.mp4
+    - assets/videos/2video.mp4
+    - assets/sounds/correct.mp3
+    - assets/sounds/incorrect.mp3
+
+  fonts:
+    - family: UrduType
+      fonts:
+        - asset: assets/fonts/lhw.ttf
+
+    - family: noto
+      fonts:
+        - asset: assets/fonts/noto.ttf
+
+
