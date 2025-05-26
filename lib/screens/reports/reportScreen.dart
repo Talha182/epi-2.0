@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-// import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 
 import '../../utils/ColorsSys.dart';
 import '../../widgets/customAppBar.dart';
@@ -50,65 +50,65 @@ class ReportScreen extends StatelessWidget {
 
             SizedBox(height: screenHeight * 0.04),
 
-            // Syncfusion Bar Chart (Fixed alignment + Light X-axis grid lines)
-            // SizedBox(
-            //   height: screenHeight * 0.25,
-            //   child: SfCartesianChart(
-            //     margin: EdgeInsets.only(right: screenWidth * 0.1),
-            //     primaryXAxis: CategoryAxis(
-            //       title: AxisTitle(
-            //         text: 'Modules',
-            //         textStyle: appTheme.bodySmall?.copyWith(
-            //             fontSize: screenWidth * 0.035,
-            //             fontWeight: FontWeight.bold,
-            //             color: ColorSys.primary),
-            //       ),
-            //       axisLine: AxisLine(
-            //         width: 3, // Keep axis line subtle
-            //         color: ColorSys.primary,
-            //       ),
-            //       majorGridLines: MajorGridLines(
-            //         width: 1, // Add very light grid lines
-            //         dashArray: [5, 0], // Dotted lines for subtle effect
-            //         color: Colors.red,
-            //       ),
-            //       majorTickLines: MajorTickLines(width: 0),
-            //     ),
-            //     primaryYAxis: NumericAxis(
-            //       title: AxisTitle(
-            //         text: 'Performance',
-            //         textStyle: appTheme.bodySmall?.copyWith(
-            //             fontSize: screenWidth * 0.035,
-            //             fontWeight: FontWeight.bold,
-            //             color: ColorSys.primary),
-            //       ),
-            //       axisLine: AxisLine(
-            //         width: 3,
-            //         color: ColorSys.primary,
-            //       ),
-            //       majorGridLines: MajorGridLines(
-            //         width: 0.5, // Add light grid lines
-            //         dashArray: [1, 1], // Dotted style
-            //         color: Color(0xffD9D9D9),
-            //       ),
-            //       majorTickLines: MajorTickLines(width: 0),
-            //       minimum: 0,
-            //       maximum: 100,
-            //     ),
-            //     plotAreaBorderWidth: 0,
-            //     series: <CartesianSeries<ChartData, int>>[
-            //       ColumnSeries<ChartData, int>(
-            //         dataSource: chartData,
-            //         xValueMapper: (ChartData data, _) => data.module,
-            //         yValueMapper: (ChartData data, _) => data.performance,
-            //         color: ColorSys.primary,
-            //         borderRadius: BorderRadius.only(
-            //             topLeft: Radius.circular(10),
-            //             topRight: Radius.circular(10)),
-            //       ),
-            //     ],
-            //   ),
-            // ),
+
+            SizedBox(
+              height: screenHeight * 0.25,
+              child: SfCartesianChart(
+                margin: EdgeInsets.only(right: screenWidth * 0.1),
+                primaryXAxis: CategoryAxis(
+                  title: AxisTitle(
+                    text: 'Modules',
+                    textStyle: appTheme.bodySmall?.copyWith(
+                        fontSize: screenWidth * 0.035,
+                        fontWeight: FontWeight.bold,
+                        color: ColorSys.primary),
+                  ),
+                  axisLine: AxisLine(
+                    width: 3, // Keep axis line subtle
+                    color: ColorSys.primary,
+                  ),
+                  majorGridLines: MajorGridLines(
+                    width: 1, // Add very light grid lines
+                    dashArray: [5, 0], // Dotted lines for subtle effect
+                    color: Colors.red,
+                  ),
+                  majorTickLines: MajorTickLines(width: 0),
+                ),
+                primaryYAxis: NumericAxis(
+                  title: AxisTitle(
+                    text: 'Performance',
+                    textStyle: appTheme.bodySmall?.copyWith(
+                        fontSize: screenWidth * 0.035,
+                        fontWeight: FontWeight.bold,
+                        color: ColorSys.primary),
+                  ),
+                  axisLine: AxisLine(
+                    width: 3,
+                    color: ColorSys.primary,
+                  ),
+                  majorGridLines: MajorGridLines(
+                    width: 0.5, // Add light grid lines
+                    dashArray: [1, 1], // Dotted style
+                    color: Color(0xffD9D9D9),
+                  ),
+                  majorTickLines: MajorTickLines(width: 0),
+                  minimum: 0,
+                  maximum: 100,
+                ),
+                plotAreaBorderWidth: 0,
+                series: <CartesianSeries<ChartData, int>>[
+                  ColumnSeries<ChartData, int>(
+                    dataSource: chartData,
+                    xValueMapper: (ChartData data, _) => data.module,
+                    yValueMapper: (ChartData data, _) => data.performance,
+                    color: ColorSys.primary,
+                    borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(10),
+                        topRight: Radius.circular(10)),
+                  ),
+                ],
+              ),
+            ),
 
             SizedBox(height: screenHeight * 0.03),
 
