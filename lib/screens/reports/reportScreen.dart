@@ -70,7 +70,7 @@ class ReportScreen extends StatelessWidget {
                   majorGridLines: MajorGridLines(
                     width: 1, // Add very light grid lines
                     dashArray: [5, 0], // Dotted lines for subtle effect
-                    color: Colors.red,
+                    color: Colors.grey.shade100,
                   ),
                   majorTickLines: MajorTickLines(width: 0),
                 ),
