@@ -220,7 +220,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 110,
+          "id": 1200,
           "question": "قومی، صوبائی اور ضلعی سطح پر او پی وی کو کس درجہ حرارت پر ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -243,7 +243,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 120,
+          "id": 1300,
           "question": " پینٹاویلنٹ ویکسین کس طریقے سے دی جاتی ہے؟",
           "options": [
             {
@@ -266,7 +266,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 130,
+          "id": 1400,
           "question": "مردہ پولیو ویکسین (IPV) کس طریقے سے دی جاتی ہے؟",
           "options": [
             {
@@ -289,7 +289,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 140,
+          "id": 1500,
           "question": " او پی وی کی پہلی خوراک (OPV 0) کس عمر میں دی جاتی ہے؟",
           "options": [
             {
@@ -312,7 +312,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 150,
+          "id": 1600,
           "question": "ڈی ٹی پی ویکسین کو کس درجہ حرارت پر ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -335,7 +335,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 160,
+          "id": 1700,
           "question": "روٹا وائرس ویکسین گرمی کے لحاظ سے کس زمرے میں آتی ہے؟",
           "options": [
             {
@@ -358,7 +358,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 170,
+          "id": 1800,
           "question": "ایم آر (MR) ویکسین کو ثانوی پیکجنگ میں کیوں ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -381,7 +381,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 180,
+          "id": 1900,
           "question": "خسرہ ویکسین کی پہلی خوراک کس عمر میں دی جاتی ہے؟ ",
           "options": [
             {
@@ -407,11 +407,11 @@
     },
     "sections": [
       {
-        "id": 190,
+        "id": 2000,
         "title": "Introduction to EPI Program",
         "contents": [
           {
-            "id": 200,
+            "id": 2100,
             "title": "How It All Began: A Brief History of EPI",
             "description": "Welcome to Module 1",
             "progress": 0.0,
@@ -440,7 +440,7 @@
             }
           },
           {
-            "id": 210,
+            "id": 2200,
             "title": "Meet Saleem & Ahmad",
             "description": "Introduction to the topic",
             "progress": 0.36,
@@ -485,7 +485,7 @@
             }
           },
           {
-            "id": 220,
+            "id": 2300,
             "title": "EPI: How It Works",
             "description": "Welcome to Module 1",
             "progress": 0.36,
@@ -504,7 +504,7 @@
             }
           },
           {
-            "id": 230,
+            "id": 2400,
             "title": "Understanding Key Diseases",
             "description": "Identify the important areas in the images",
             "progress": 0.36,
@@ -860,11 +860,11 @@
         ]
       },
       {
-        "id": 250,
+        "id": 2500,
         "title": "Challenges",
         "contents": [
           {
-            "id": 240,
+            "id": 2600,
             "title": "Vaccines: Storage & Usage",
             "description": "Identify the important areas in the images",
             "progress": 0.36,
@@ -940,7 +940,7 @@
           },
 
           {
-            "id": 260,
+            "id": 2700,
             "title": "The Vaccinator's Role",
             "description": "Welcome to Module 1",
             "type": "flashcards",
@@ -967,7 +967,7 @@
             }
           },
           {
-            "id": 270,
+            "id": 2800,
             "title": "Game: Set the right Temperature",
             "description": "Adjust the temperature using the knob",
             "progress": 0.36,
@@ -1053,7 +1053,7 @@
   },
 
   {
-    "id": 280,
+    "id": 2900,
     "title": "Cold Chain",
     "description": "Vaccine cold chain and its modalities.",
     "image": "assets/images/cold-chain.png",
@@ -1061,12 +1061,12 @@
     "videoUrl": "",
     "assessments": 1,
     "postTest": {
-      "id": 290,
+      "id": 3000,
       "title": "Assessments",
       "description": "Evaluate your understanding of vaccine-preventable diseases after Module 2.",
       "questions": [
         {
-          "id": 300,
+          "id": 3100,
           "question": "ویکسین مینجمنٹ میں کولڈ چین کیا ہے؟",
           "options": [
             {
@@ -1089,7 +1089,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 310,
+          "id": 3200,
           "question": "درج ذیل میں سے کون سا کولڈ چین سسٹم کا حصہ نہیں ہے؟",
           "options": [
             {
@@ -1112,7 +1112,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 320,
+          "id": 3300,
           "question": "زیادہ تر ویکسین کو کس درجہ حرارت پر ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -1135,7 +1135,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 330,
+          "id": 3400,
           "question": "درج ذیل میں سے کون سی ویکسین کو کبھی بھی منجمد نہیں کرنا چاہیے؟",
           "options": [
             {
@@ -1158,7 +1158,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 340,
+          "id": 3500,
           "question": " درج ذیل میں سے کون سی ویکسین کو -15°C سے -25°C پر ذخیرہ کرنا ضروری ہے؟",
           "options": [
             {
@@ -1181,7 +1181,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 350,
+          "id": 3600,
           "question": "ویکسین وائل مانیٹر (VVM) کیا پیمائش کرتا ہے؟",
           "options": [
             {
@@ -1204,7 +1204,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 360,
+          "id": 3700,
           "question": " درج ذیل میں سے کون سا درجہ حرارت کی نگرانی کا آلہ نہیں ہے؟",
           "options": [
             {
@@ -1227,7 +1227,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 370,
+          "id": 3800,
           "question": "پہلے میعاد ختم، پہلے استعمال\" (FEFO) اصول کا کیا مقصد ہے؟",
           "options": [
             {
@@ -1250,7 +1250,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 380,
+          "id": 3900,
           "question": " کولڈ باکس کا بنیادی مقصد کیا ہے؟",
           "options": [
             {
@@ -1273,7 +1273,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 390,
+          "id": 4000,
           "question": " ویکسین ذخیرہ کرنے کی سہولت میں بجلی بند ہونے کی صورت میں کیا کرنا چاہیے؟",
           "options": [
             {
@@ -1296,7 +1296,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 400,
+          "id": 4100,
           "question": "ویکسین کو مؤثر رکھنے کے لیے کس طرح منتقل کرنا چاہیے؟",
           "options": [
             {
@@ -1319,7 +1319,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 2111,
+          "id": 4200,
           "question": "اگر ریفریجریٹر خراب ہو جائے تو کیا کرنا چاہیے؟",
           "options": [
             {
@@ -1342,7 +1342,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 2112,
+          "id": 4300,
           "question": " دوبارہ تیار کی گئی ویکسین کو تیاری کے بعد کتنے عرصے تک استعمال کیا جا سکتا ہے؟",
           "options": [
             {
@@ -1365,7 +1365,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 2113,
+          "id": 4400,
           "question": "ویکسین کے ذخیرے میں باقاعدہ درجہ حرارت کی نگرانی کیوں ضروری ہے؟",
           "options": [
             {
@@ -1388,7 +1388,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 2114,
+          "id": 4500,
           "question": "حرارت سے حساس ویکسین وائل مانیٹر (VVM) کیا ظاہر کرتا ہے؟",
           "options": [
             {
@@ -1411,7 +1411,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 2115,
+          "id": 4600,
           "question": " کھولی گئی ملٹی ڈوز وائل کب ضائع کرنی چاہیے؟",
           "options": [
             {
@@ -1434,7 +1434,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 2116,
+          "id": 4700,
           "question": " اگر ویکسین گرمی کے اثر میں آ جائیں تو کیا کرنا چاہیے؟",
           "options": [
             {
@@ -1457,7 +1457,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 2117,
+          "id": 4800,
           "question": " ویکسین کیریئر میں آئس پیک کیوں استعمال کیے جاتے ہیں؟",
           "options": [
             {
@@ -1483,11 +1483,11 @@
     },
     "sections": [
       {
-        "id": 2006,
+        "id": 4900,
         "title": "Introduction to Cold Chain",
         "contents": [
           {
-            "id": 2007,
+            "id": 5000,
             "title": "Cold Chain Basics",
             "description": "Welcome to Module 1",
             "progress": 0.36,
@@ -1504,7 +1504,7 @@
             }
           },
           {
-            "id": 2008,
+            "id": 5100,
             "title": "Game: Cold Chain Levels",
             "description": "Match the correct icons to their respective locations.",
             "progress": 0.45,
@@ -1563,7 +1563,7 @@
             }
           },
           {
-            "id": 2009,
+            "id": 5200,
             "title": "VVM's & Multi Dose Policy",
             "description": "Welcome to Module 1",
             "progress": 0.36,
@@ -1597,7 +1597,7 @@
           },
 
           {
-            "id": 2010,
+            "id": 5300,
             "title": "ILR: Types, Assembly & Monitoring",
             "description": "Introduction to the topic",
             "progress": 0.36,
@@ -1644,11 +1644,11 @@
         ]
       },
       {
-        "id": 200001,
+        "id": 5400,
         "title": "Advanced  Cold Chain Practices",
         "contents": [
           {
-            "id": 2009,
+            "id": 5500,
             "title": "IRL Defrosting",
             "description": "Welcome to Module 1",
             "progress": 0.36,
@@ -1664,7 +1664,7 @@
             }
           },
           {
-            "id": 2011,
+            "id": 5600,
             "title": "Cold Chain Tasks: Daily to Monthly",
             "description": "Identify the important areas in the images",
             "progress": 0.36,
@@ -1672,14 +1672,9 @@
             "data": {
               "spotImages": [
                 {
-                  "imageUrl": "assets/spotMod2/1.png",
+                  "imageUrl": "assets/spot2mod2/1.png",
                   "positions": [
-                    {
-                      "x": 950.0,
-                      "y": 1330.0,
-                      "title": "اسٹوریج کے دوران گرمی سے خراب ہونے کی وجوہات  ",
-                      "description": "جمنے سے خراب ہونے والی ویکسین کو کولنگ یونٹ میں اسٹور کرنا \n\nمینوفیکچرر کے سفارش کردہ خانوں میں نہ رکھنا \n\nویکسین کو گھر کے برف خانے میں رکھنا"
-                    },
+
                     {
                       "x": 750.0,
                       "y": 2740.0,
@@ -1687,21 +1682,37 @@
                       "description": "جمنے سے خراب ہونے والی ویکسین کو کولنگ یونٹ میں اسٹور کرنا \n\nمینوفیکچرر کے سفارش کردہ خانوں میں نہ رکھنا \n\nویکسین کو گھر کے برف خانے میں رکھنا "
                     }
                   ]
-                },
-                {
-                  "imageUrl": "assets/spotMod2/2.png",
+                },   {
+                  "imageUrl": "assets/spot2mod2/2.png",
                   "positions": [
-                    {
-                      "x": 950.0,
-                      "y": 1330.0,
-                      "title": "ترسیل کے دوران گرمی سے خراب ہونے کی وجہ   ",
-                      "description": "دوران ترسیل ویکسین کیرئیر کو کول پیک نہ لگانا \n\nویکسین کو کیرئیر میں لمبے عرصے تک رکھنا۔  \n\nگاڑی یا گاڑی کے فریج کا خراب ہونا \n\nگاڑی کو دھوپ یا ویکسین کو کھلی گرم فضا میں رکھنا "
-                    },
+
                     {
                       "x": 750.0,
                       "y": 2740.0,
-                      "title": "ترسیل کے دوران منجمد ھونے سے خراب ہونے کی وجہ ",
-                      "description": "ترسیل کے دوران ویکسین کیرئیر میں آئس پیک لگانا  \n\nویکسین والی گاڑی میں نصب فریج کی دیکھ بھال نہ کرنا  \n\nٹھنڈے علاقے میں ویکسین والی گاڑی کے فریج کا درجہ حرارت نہ دیکھنا۔  "
+                      "title": "اسٹوریج کے دوران منجمد ھونے سے خراب ہونے کی وجوہات ",
+                      "description": "جمنے سے خراب ہونے والی ویکسین کو کولنگ یونٹ میں اسٹور کرنا \n\nمینوفیکچرر کے سفارش کردہ خانوں میں نہ رکھنا \n\nویکسین کو گھر کے برف خانے میں رکھنا "
+                    }
+                  ]
+                },   {
+                  "imageUrl": "assets/spot2mod2/3.png",
+                  "positions": [
+
+                    {
+                      "x": 750.0,
+                      "y": 2740.0,
+                      "title": "اسٹوریج کے دوران منجمد ھونے سے خراب ہونے کی وجوہات ",
+                      "description": "جمنے سے خراب ہونے والی ویکسین کو کولنگ یونٹ میں اسٹور کرنا \n\nمینوفیکچرر کے سفارش کردہ خانوں میں نہ رکھنا \n\nویکسین کو گھر کے برف خانے میں رکھنا "
+                    }
+                  ]
+                },   {
+                  "imageUrl": "assets/spot2mod2/4.png",
+                  "positions": [
+
+                    {
+                      "x": 750.0,
+                      "y": 2740.0,
+                      "title": "اسٹوریج کے دوران منجمد ھونے سے خراب ہونے کی وجوہات ",
+                      "description": "جمنے سے خراب ہونے والی ویکسین کو کولنگ یونٹ میں اسٹور کرنا \n\nمینوفیکچرر کے سفارش کردہ خانوں میں نہ رکھنا \n\nویکسین کو گھر کے برف خانے میں رکھنا "
                     }
                   ]
                 }
@@ -1709,7 +1720,7 @@
             }
           },
           {
-            "id": 2011,
+            "id": 5700,
             "title": "Risk Management",
             "description": "Identify the important areas in the images",
             "progress": 0.36,
@@ -1759,8 +1770,8 @@
     ]
   },
   {
-    "id": 3000,
-    "title": "Safe Administration of Vaccinations  ",
+    "id": 5800,
+    "title": "Safe Administration of Vaccinations ",
     "description": "Safe vaccination: proper methods, precautions, and side effects.",
     "image": "assets/images/module-3.png",
     "progress": 0,
@@ -1768,11 +1779,38 @@
     "assessments": 1,
     "sections": [
       {
-        "id": 3006,
-        "title": "Introduction",
+        "id": 5900,
+        "title": "Introduction: Ensuring Safe Vaccination Practices",
         "contents": [
           {
-            "id": 3007,
+            "id": 5902,
+            "title": "Vaccine Errors & Side Effects",
+            "description": "Welcome to Module 1",
+            "type": "flashcards",
+            "progress": 0.36,
+            "data": {
+              "images": [
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-01.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-02.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-03.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-04.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-05.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-06.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-07.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-08.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-09.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-10.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-11.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-12.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-13.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-14.png",
+                "assets/presentationMod3/Mistakes and potential side effects  (mod 3) presentation-15.png"
+              ]
+            }
+          },
+
+          {
+            "id": 6000,
             "title": "Best practices for Outreach Sessions",
             "description": "Welcome to Module 1",
             "type": "flashcards",
@@ -1799,7 +1837,7 @@
             }
           },
           {
-            "id": 3008,
+            "id": 6100,
             "title": "Equipment for Outreach",
             "description": "Identify the important areas in the images",
             "progress": 0.36,
@@ -1869,7 +1907,7 @@
             }
           },
           {
-            "id": 3009,
+            "id": 6200,
             "title": "Game: Set Up Outreach Session",
             "description": " isometric to the topic",
             "type": "isometricGame",
