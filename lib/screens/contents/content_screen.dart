@@ -1,4 +1,5 @@
 import 'package:epi/screens/content_types/map_game.dart';
+import 'package:epi/screens/content_types/presentation_screen.dart';
 import 'package:epi/utils/ColorsSys.dart';
 import 'package:epi/widgets/custom_dialog.dart';
 import 'package:flutter/material.dart';
@@ -161,9 +162,9 @@ class _ContentScreenState extends State<ContentScreen> {
                         Get.to(() => QuizScreen(
                               title: module.preTest!.title!,
                               questions: module.preTest!.questions!,
-                          moduleId: module.id,
-                          moduleTitle: module.title,
-                          testType: 'pre-test',
+                              moduleId: module.id,
+                              moduleTitle: module.title,
+                              testType: 'pre-test',
                             ));
                       },
                       contentId: 0,
@@ -236,9 +237,9 @@ class _ContentScreenState extends State<ContentScreen> {
                         Get.to(() => QuizScreen(
                               title: module.postTest!.title!,
                               questions: module.postTest!.questions!,
-                          moduleTitle: module.title,
-                          moduleId: module.id,
-                          testType: 'post-test',
+                              moduleTitle: module.title,
+                              moduleId: module.id,
+                              testType: 'post-test',
                             ));
                       },
                     ),
@@ -254,6 +255,8 @@ class _ContentScreenState extends State<ContentScreen> {
   String getContentIcon(String type) {
     switch (type) {
       case 'comic':
+        return 'assets/images/video.svg';
+      case 'presentation':
         return 'assets/images/video.svg';
       case 'flashcards':
         return 'assets/images/flash.svg';
@@ -304,6 +307,18 @@ class _ContentScreenState extends State<ContentScreen> {
           Get.snackbar('Error', 'No comic images available');
         }
         break;
+      case 'presentation':
+        if (data.images != null && data.images!.isNotEmpty) {
+          Get.to(() => PresentationScreen(
+                title: title,
+                images: data.images!,
+                contentId: contentId,
+                moduleNumber: moduleNumber,
+              ));
+        } else {
+          Get.snackbar('Error', 'No presentation images available');
+        }
+        break;
       case 'flashcards':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => FlashcardsScreen(
@@ -331,11 +346,10 @@ class _ContentScreenState extends State<ContentScreen> {
       case 'spotImage':
         if (data.spotImages != null && data.spotImages!.isNotEmpty) {
           Get.to(() => HotspotScreen(
-                contentData: data,
-                contentId: contentId,
-                moduleNumber: moduleNumber,
-            title: title
-              ));
+              contentData: data,
+              contentId: contentId,
+              moduleNumber: moduleNumber,
+              title: title));
         } else {
           Get.snackbar('Error', 'No hotspot images available');
         }
@@ -346,7 +360,7 @@ class _ContentScreenState extends State<ContentScreen> {
                 imageData: data.knobGameImages!,
                 contentId: contentId,
                 moduleNumber: moduleNumber,
-            title: title,
+                title: title,
               ));
         } else {
           Get.snackbar('Error', 'No knob game images available');
@@ -355,8 +369,7 @@ class _ContentScreenState extends State<ContentScreen> {
       case 'isometricGame':
         if (data.isometricGameImages != null &&
             data.isometricGameImages!.isNotEmpty) {
-          Get.to(
-              () => IsometricGameScreen(
+          Get.to(() => IsometricGameScreen(
                 gameImages: data.isometricGameImages!,
                 contentId: contentId,
               ));
@@ -376,6 +389,7 @@ class _ContentScreenState extends State<ContentScreen> {
           Get.snackbar('Error', 'No drag and drop game items available');
         }
         break;
+
       default:
         Get.snackbar('Error', 'Unsupported content type');
     }
@@ -400,9 +414,9 @@ class _ContentScreenState extends State<ContentScreen> {
               Get.off(() => QuizScreen(
                     title: module!.preTest!.title!,
                     questions: module.preTest!.questions!,
-                moduleId: module.id,
-                moduleTitle: module.title,
-                testType: 'pre-test',
+                    moduleId: module.id,
+                    moduleTitle: module.title,
+                    testType: 'pre-test',
                   ));
             },
             showImage: true,
