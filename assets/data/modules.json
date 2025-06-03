@@ -1,6 +1,6 @@
 [
   {
-    "id": 1,
+    "id": 100,
     "title": "Targeted Diseases",
     "description": "EPI Program, diseases, challenges, and vaccinator roles.",
     "image": "assets/images/ic-target.png",
@@ -8,12 +8,12 @@
     "videoUrl": "assets/videos/1video.mp4",
     "assessments": 1,
     "postTest": {
-      "id": 10,
+      "id": 200,
       "title": "Assessments",
       "description": "Test your knowledge about the vaccine-preventable diseases before starting Module 2.",
       "questions": [
         {
-          "id": 20,
+          "id": 300,
           "question": "درج ذیل میں سے کون سی بیماری اس وقت ویکسین کے ذریعے قابلِ بچاؤ نہیں ہے؟",
           "options": [
             {
@@ -36,7 +36,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 30,
+          "id": 400,
           "question": " درج ذیل میں سے کون سی ایک لائیو ایٹیونیویٹڈ ویکسین (Live Attenuated Vaccine) کی مثال ہے؟ ",
           "options": [
             {
@@ -59,7 +59,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 40,
+          "id": 500,
           "question": " شیرخوار بچوں میں انٹرا مسکیولر ویکسین لگانے کے لیے کون سی جگہ تجویز کی جاتی ہے؟",
           "options": [
             {
@@ -82,7 +82,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 50,
+          "id": 600,
           "question": " کچھ ویکسینز کے لیے بوسٹر ڈوز کیوں ضروری ہوتی ہے؟",
           "options": [
             {
@@ -105,7 +105,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 60,
+          "id": 700,
           "question": "خسرہ کی پہلی ویکسین کب دی جانے کی تجویز کی جاتی ہے?",
           "options": [
             {
@@ -128,7 +128,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 70,
+          "id": 800,
           "question": "نوزائیدہ بچوں کو بیماری سے بچانے کے لیے حاملہ خواتین کو عام طور پر کون سی ویکسین دی جاتی ہے؟",
           "options": [
             {
@@ -151,7 +151,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 7008,
+          "id": 900,
           "question": "ہیپاٹائٹس بی ویکسین کی پہلی خوراک کب دی جانی چاہیے؟",
           "options": [
             {
@@ -174,7 +174,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 7010,
+          "id": 1000,
           "question": "روٹا وائرس ویکسین کس بیماری سے بچاتی ہے؟",
           "options": [
             {
@@ -197,7 +197,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 7020,
+          "id": 1100,
           "question": "تپ دق (ٹی بی) بنیادی طور پر ایک شخص سے دوسرے شخص میں کیسے پھیلتی ہے؟ ",
           "options": [
             {
@@ -220,7 +220,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 7011,
+          "id": 110,
           "question": "قومی، صوبائی اور ضلعی سطح پر او پی وی کو کس درجہ حرارت پر ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -243,7 +243,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 7012,
+          "id": 120,
           "question": " پینٹاویلنٹ ویکسین کس طریقے سے دی جاتی ہے؟",
           "options": [
             {
@@ -266,7 +266,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 7013,
+          "id": 130,
           "question": "مردہ پولیو ویکسین (IPV) کس طریقے سے دی جاتی ہے؟",
           "options": [
             {
@@ -289,7 +289,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 7014,
+          "id": 140,
           "question": " او پی وی کی پہلی خوراک (OPV 0) کس عمر میں دی جاتی ہے؟",
           "options": [
             {
@@ -312,7 +312,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 7015,
+          "id": 150,
           "question": "ڈی ٹی پی ویکسین کو کس درجہ حرارت پر ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -335,7 +335,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 7016,
+          "id": 160,
           "question": "روٹا وائرس ویکسین گرمی کے لحاظ سے کس زمرے میں آتی ہے؟",
           "options": [
             {
@@ -358,7 +358,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 7016,
+          "id": 170,
           "question": "ایم آر (MR) ویکسین کو ثانوی پیکجنگ میں کیوں ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -381,7 +381,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 7017,
+          "id": 180,
           "question": "خسرہ ویکسین کی پہلی خوراک کس عمر میں دی جاتی ہے؟ ",
           "options": [
             {
@@ -407,11 +407,11 @@
     },
     "sections": [
       {
-        "id": 1007,
+        "id": 190,
         "title": "Introduction to EPI Program",
         "contents": [
           {
-            "id": 1005,
+            "id": 200,
             "title": "How It All Began: A Brief History of EPI",
             "description": "Welcome to Module 1",
             "progress": 0.0,
@@ -440,7 +440,7 @@
             }
           },
           {
-            "id": 1008,
+            "id": 210,
             "title": "Meet Saleem & Ahmad",
             "description": "Introduction to the topic",
             "progress": 0.36,
@@ -485,7 +485,7 @@
             }
           },
           {
-            "id": 1009,
+            "id": 220,
             "title": "EPI: How It Works",
             "description": "Welcome to Module 1",
             "progress": 0.36,
@@ -504,7 +504,7 @@
             }
           },
           {
-            "id": 1010,
+            "id": 230,
             "title": "Understanding Key Diseases",
             "description": "Identify the important areas in the images",
             "progress": 0.36,
@@ -856,9 +856,15 @@
                 }
               ]
             }
-          },
+          }
+        ]
+      },
+      {
+        "id": 250,
+        "title": "Challenges",
+        "contents": [
           {
-            "id": 1030,
+            "id": 240,
             "title": "Vaccines: Storage & Usage",
             "description": "Identify the important areas in the images",
             "progress": 0.36,
@@ -931,15 +937,10 @@
                 }
               ]
             }
-          }
-        ]
-      },
-      {
-        "id": 1011,
-        "title": "Challenges",
-        "contents": [
+          },
+
           {
-            "id": 1012,
+            "id": 260,
             "title": "The Vaccinator's Role",
             "description": "Welcome to Module 1",
             "type": "flashcards",
@@ -966,7 +967,7 @@
             }
           },
           {
-            "id": 1014,
+            "id": 270,
             "title": "Game: Set the right Temperature",
             "description": "Adjust the temperature using the knob",
             "progress": 0.36,
@@ -1050,21 +1051,22 @@
       }
     ]
   },
+
   {
-    "id": 2000,
+    "id": 280,
     "title": "Cold Chain",
-    "description": "Vaccine cold chain  and its modalities.",
+    "description": "Vaccine cold chain and its modalities.",
     "image": "assets/images/cold-chain.png",
     "progress": 0,
     "videoUrl": "",
     "assessments": 1,
     "postTest": {
-      "id": 2005,
+      "id": 290,
       "title": "Assessments",
       "description": "Evaluate your understanding of vaccine-preventable diseases after Module 2.",
       "questions": [
         {
-          "id": 2100,
+          "id": 300,
           "question": "ویکسین مینجمنٹ میں کولڈ چین کیا ہے؟",
           "options": [
             {
@@ -1087,7 +1089,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 2101,
+          "id": 310,
           "question": "درج ذیل میں سے کون سا کولڈ چین سسٹم کا حصہ نہیں ہے؟",
           "options": [
             {
@@ -1110,7 +1112,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 2102,
+          "id": 320,
           "question": "زیادہ تر ویکسین کو کس درجہ حرارت پر ذخیرہ کرنا چاہیے؟",
           "options": [
             {
@@ -1133,7 +1135,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 2103,
+          "id": 330,
           "question": "درج ذیل میں سے کون سی ویکسین کو کبھی بھی منجمد نہیں کرنا چاہیے؟",
           "options": [
             {
@@ -1156,7 +1158,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 2104,
+          "id": 340,
           "question": " درج ذیل میں سے کون سی ویکسین کو -15°C سے -25°C پر ذخیرہ کرنا ضروری ہے؟",
           "options": [
             {
@@ -1179,7 +1181,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 2105,
+          "id": 350,
           "question": "ویکسین وائل مانیٹر (VVM) کیا پیمائش کرتا ہے؟",
           "options": [
             {
@@ -1202,7 +1204,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 2106,
+          "id": 360,
           "question": " درج ذیل میں سے کون سا درجہ حرارت کی نگرانی کا آلہ نہیں ہے؟",
           "options": [
             {
@@ -1225,7 +1227,7 @@
           "correctAnswer": 2
         },
         {
-          "id": 2107,
+          "id": 370,
           "question": "پہلے میعاد ختم، پہلے استعمال\" (FEFO) اصول کا کیا مقصد ہے؟",
           "options": [
             {
@@ -1248,7 +1250,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 2108,
+          "id": 380,
           "question": " کولڈ باکس کا بنیادی مقصد کیا ہے؟",
           "options": [
             {
@@ -1271,7 +1273,7 @@
           "correctAnswer": 0
         },
         {
-          "id": 2109,
+          "id": 390,
           "question": " ویکسین ذخیرہ کرنے کی سہولت میں بجلی بند ہونے کی صورت میں کیا کرنا چاہیے؟",
           "options": [
             {
@@ -1294,7 +1296,7 @@
           "correctAnswer": 1
         },
         {
-          "id": 2110,
+          "id": 400,
           "question": "ویکسین کو مؤثر رکھنے کے لیے کس طرح منتقل کرنا چاہیے؟",
           "options": [
             {
@@ -1562,7 +1564,7 @@
           },
           {
             "id": 2009,
-            "title": "Cold Chain Basics",
+            "title": "VVM's & Multi Dose Policy",
             "description": "Welcome to Module 1",
             "progress": 0.36,
             "type": "presentation",
@@ -1638,6 +1640,73 @@
                 }
               ]
             }
+          }
+        ]
+      },
+      {
+        "id": 200001,
+        "title": "Advanced  Cold Chain Practices",
+        "contents": [
+          {
+            "id": 2009,
+            "title": "IRL Defrosting",
+            "description": "Welcome to Module 1",
+            "progress": 0.36,
+            "type": "comic",
+            "data": {
+              "images": [
+                "assets/irl-defrosting/defrosting comic-01.png",
+                "assets/irl-defrosting/defrosting comic-02.png",
+                "assets/irl-defrosting/defrosting comic-03.png",
+                "assets/irl-defrosting/defrosting comic-04.png",
+                "assets/irl-defrosting/defrosting comic-05.png"
+              ]
+            }
+          },
+          {
+            "id": 2011,
+            "title": "Cold Chain Tasks: Daily to Monthly",
+            "description": "Identify the important areas in the images",
+            "progress": 0.36,
+            "type": "spotImage",
+            "data": {
+              "spotImages": [
+                {
+                  "imageUrl": "assets/spotMod2/1.png",
+                  "positions": [
+                    {
+                      "x": 950.0,
+                      "y": 1330.0,
+                      "title": "اسٹوریج کے دوران گرمی سے خراب ہونے کی وجوہات  ",
+                      "description": "جمنے سے خراب ہونے والی ویکسین کو کولنگ یونٹ میں اسٹور کرنا \n\nمینوفیکچرر کے سفارش کردہ خانوں میں نہ رکھنا \n\nویکسین کو گھر کے برف خانے میں رکھنا"
+                    },
+                    {
+                      "x": 750.0,
+                      "y": 2740.0,
+                      "title": "اسٹوریج کے دوران منجمد ھونے سے خراب ہونے کی وجوہات ",
+                      "description": "جمنے سے خراب ہونے والی ویکسین کو کولنگ یونٹ میں اسٹور کرنا \n\nمینوفیکچرر کے سفارش کردہ خانوں میں نہ رکھنا \n\nویکسین کو گھر کے برف خانے میں رکھنا "
+                    }
+                  ]
+                },
+                {
+                  "imageUrl": "assets/spotMod2/2.png",
+                  "positions": [
+                    {
+                      "x": 950.0,
+                      "y": 1330.0,
+                      "title": "ترسیل کے دوران گرمی سے خراب ہونے کی وجہ   ",
+                      "description": "دوران ترسیل ویکسین کیرئیر کو کول پیک نہ لگانا \n\nویکسین کو کیرئیر میں لمبے عرصے تک رکھنا۔  \n\nگاڑی یا گاڑی کے فریج کا خراب ہونا \n\nگاڑی کو دھوپ یا ویکسین کو کھلی گرم فضا میں رکھنا "
+                    },
+                    {
+                      "x": 750.0,
+                      "y": 2740.0,
+                      "title": "ترسیل کے دوران منجمد ھونے سے خراب ہونے کی وجہ ",
+                      "description": "ترسیل کے دوران ویکسین کیرئیر میں آئس پیک لگانا  \n\nویکسین والی گاڑی میں نصب فریج کی دیکھ بھال نہ کرنا  \n\nٹھنڈے علاقے میں ویکسین والی گاڑی کے فریج کا درجہ حرارت نہ دیکھنا۔  "
+                    }
+                  ]
+                }
+              ]
+            }
           },
           {
             "id": 2011,
@@ -1684,28 +1753,7 @@
               ]
             }
           }
-        ]
-      },
-      {
-        "id": 200001,
-        "title": "Advanced  Cold Chain Practices",
-        "contents": [
-          {
-            "id": 2009,
-            "title": "IRL Defrosting",
-            "description": "Welcome to Module 1",
-            "progress": 0.36,
-            "type": "comic",
-            "data": {
-              "images": [
-                "assets/irl-defrosting/defrosting comic-01.png",
-                "assets/irl-defrosting/defrosting comic-02.png",
-                "assets/irl-defrosting/defrosting comic-03.png",
-                "assets/irl-defrosting/defrosting comic-04.png",
-                "assets/irl-defrosting/defrosting comic-05.png"
-              ]
-            }
-          }
+
         ]
       }
     ]
