@@ -73,7 +73,9 @@ flutter:
     - assets/sounds/incorrect.mp3
     - assets/presentationMod1/
     - assets/presentationMod2/
+    - assets/presentationMod3/
     - assets/irl-defrosting/
+    - assets/spot2Mod2/
 
   fonts:
     - family: UrduType
