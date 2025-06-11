@@ -76,6 +76,9 @@ flutter:
     - assets/presentationMod3/
     - assets/irl-defrosting/
     - assets/spot2Mod2/
+    - assets/spot2Mod3/
+    - assets/comicMod4/
+    - assets/spotMod5/
 
   fonts:
     - family: UrduType
