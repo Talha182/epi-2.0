@@ -45,7 +45,7 @@ class _CustomDropdownFieldState extends State<CustomDropdownField> {
     double screenHeight = MediaQuery.of(context).size.height;
 
     Color borderColor =
-        widget.useBlueBorder ? ColorSys.primary : Color(0xFFD9D9D9);
+    widget.useBlueBorder ? ColorSys.primary : Color(0xFFD9D9D9);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,12 +64,12 @@ class _CustomDropdownFieldState extends State<CustomDropdownField> {
           child: DropdownButton2<String>(
             isExpanded: true,
             hint: Align(
-              alignment: Alignment.centerLeft, // Align hint text to the left
+              alignment: Alignment.centerLeft,
               child: Text(
                 widget.hintText ?? "Select an option",
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Color(0xFFD9D9D9),
-                    ),
+                  color: Color(0xFFD9D9D9),
+                ),
               ),
             ),
             value: _selectedItem,
@@ -77,11 +77,12 @@ class _CustomDropdownFieldState extends State<CustomDropdownField> {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Align(
-                  alignment: Alignment
-                      .centerLeft, // Align selected item text to the left
+                  alignment: Alignment.centerLeft,
                   child: Text(
                     value,
                     style: Theme.of(context).textTheme.bodySmall,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
                   ),
                 ),
               );
@@ -100,18 +101,31 @@ class _CustomDropdownFieldState extends State<CustomDropdownField> {
               }
             },
             dropdownStyleData: DropdownStyleData(
-              maxHeight: 200,
+              maxHeight: screenHeight * 0.3, // Limit height to 30% of screen
+              width: screenWidth * 0.9, // Ensure proper width
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
                 color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
               ),
-              elevation: 1,
-              offset: Offset(0, 0),
+              elevation: 0, // Remove default elevation since we're using custom shadow
+              offset: Offset(0, -5), // Small negative offset to prevent overlap
+              scrollbarTheme: ScrollbarThemeData(
+                radius: const Radius.circular(40),
+                thickness: MaterialStateProperty.all(6),
+                thumbVisibility: MaterialStateProperty.all(true),
+              ),
             ),
             buttonStyleData: ButtonStyleData(
               height: 50,
-              padding: EdgeInsets.only(
-                  right: 16),
+              width: double.infinity,
+              padding: EdgeInsets.only(left: 16, right: 16),
               decoration: BoxDecoration(
                 border: Border.all(color: borderColor, width: 1),
                 borderRadius: BorderRadius.circular(15),
@@ -121,10 +135,11 @@ class _CustomDropdownFieldState extends State<CustomDropdownField> {
             iconStyleData: IconStyleData(
               icon: Icon(Icons.keyboard_arrow_down_rounded,
                   color: ColorSys.colorBlue1000),
+              iconSize: 24,
             ),
             menuItemStyleData: MenuItemStyleData(
-              padding: EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 10),
+              height: 60, // Increased height for better readability of long text
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             ),
           ),
         ),
