@@ -2933,13 +2933,9 @@
             "progress": 0.0,
             "data": {
               "images": [
-                "assets/comicMod4/Mod 4 (comic 1)-01.png",
-                "assets/comicMod4/Mod 4 (comic 1)-02.png",
-                "assets/comicMod4/Mod 4 (comic 1)-03.png",
-                "assets/comicMod4/Mod 4 (comic 1)-04.png",
-                "assets/comicMod4/Mod 4 (comic 1)-05.png",
-                "assets/comicMod4/Mod 4 (comic 1)-06.png",
-                "assets/comicMod4/Mod 4 (comic 1)-07.png"
+                "assets/equityComics/equity-01.jpg",
+                "assets/equityComics/equity-02.jpg",
+                "assets/equityComics/equity-03.jpg"
               ]
             }
           }, {

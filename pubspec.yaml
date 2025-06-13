@@ -79,6 +79,7 @@ flutter:
     - assets/spot2Mod3/
     - assets/comicMod4/
     - assets/spotMod5/
+    - assets/equityComics/
 
   fonts:
     - family: UrduType
