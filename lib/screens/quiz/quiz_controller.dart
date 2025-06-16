@@ -52,7 +52,9 @@ class QuizController extends GetxController {
   Future<void> saveXP({
     required int moduleId,
     required String moduleTitle,
-    required String testType, // e.g. 'pre-test' or 'post-test'
+    required String testType,
+    required int totalQuestions,
+    required int correctQuestions,
   }) async {
     final userId = box.read('userId');
 
@@ -66,6 +68,8 @@ class QuizController extends GetxController {
       moduleId: moduleId,
       moduleTitle: moduleTitle,
       testType: testType,
+      totalQuestions: totalQuestions,
+      correctQuestions: correctQuestions
     );
 
     await _databaseService.userXpDao.insertUserXP(newXP);

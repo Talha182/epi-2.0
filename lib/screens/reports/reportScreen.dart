@@ -165,11 +165,12 @@ class ReportScreen extends StatelessWidget {
 
   Widget _buildTestProgress(double screenWidth, double screenHeight,
       UserXP? preTest, UserXP? postTest) {
-    String pre =
-        preTest != null ? "${(preTest.xpEarned / 200 * 100).toInt()}%" : "-";
-    String post =
-        postTest != null ? "${(postTest.xpEarned / 200 * 100).toInt()}%" : "-";
-
+    String pre = preTest != null
+        ? "${((preTest.correctQuestions / preTest.totalQuestions) * 100).toInt()}%"
+        : "-";
+    String post = postTest != null
+        ? "${((postTest.correctQuestions / postTest.totalQuestions) * 100).toInt()}%"
+        : "-";
     return Container(
       padding: EdgeInsets.symmetric(
           vertical: screenHeight * 0.015, horizontal: screenWidth * 0.04),

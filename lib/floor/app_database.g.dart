@@ -168,7 +168,7 @@ class _$AppDatabase extends AppDatabase {
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `user_progress` (`userId` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `contentId` INTEGER NOT NULL, `progress` REAL NOT NULL, FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`moduleId`) REFERENCES `modules` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`contentId`) REFERENCES `contents` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`userId`, `contentId`))');
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `user_xp` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `userId` INTEGER NOT NULL, `xpEarned` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `moduleTitle` TEXT NOT NULL, `testType` TEXT NOT NULL)');
+            'CREATE TABLE IF NOT EXISTS `user_xp` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `userId` INTEGER NOT NULL, `xpEarned` INTEGER NOT NULL, `totalQuestions` INTEGER NOT NULL, `correctQuestions` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `moduleTitle` TEXT NOT NULL, `testType` TEXT NOT NULL)');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `drag_and_drop_game_items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `contentId` INTEGER NOT NULL, `imageUrl` TEXT NOT NULL, `title` TEXT NOT NULL, `correctTileIndex` INTEGER NOT NULL, FOREIGN KEY (`contentId`) REFERENCES `contents` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
         await database.execute(
@@ -1630,6 +1630,8 @@ class _$UserXPDao extends UserXPDao {
                   'id': item.id,
                   'userId': item.userId,
                   'xpEarned': item.xpEarned,
+                  'totalQuestions': item.totalQuestions,
+                  'correctQuestions': item.correctQuestions,
                   'moduleId': item.moduleId,
                   'moduleTitle': item.moduleTitle,
                   'testType': item.testType
@@ -1652,6 +1654,8 @@ class _$UserXPDao extends UserXPDao {
             xpEarned: row['xpEarned'] as int,
             moduleId: row['moduleId'] as int,
             moduleTitle: row['moduleTitle'] as String,
+            totalQuestions: row['totalQuestions'] as int,
+            correctQuestions: row['correctQuestions'] as int,
             testType: row['testType'] as String),
         arguments: [userId]);
   }
