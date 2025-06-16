@@ -74,6 +74,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
+
 class _CustomAppBarState extends State<CustomAppBar> {
   final RxBool isBookmarked = false.obs;
   final RxBool isSearchActive = false.obs;
@@ -96,6 +97,8 @@ class _CustomAppBarState extends State<CustomAppBar> {
       ShowCaseWidget.of(context).startShowCase(widget.showcaseKeys!);
     }
   }
+
+
 
   void _removeOverlay() {
     _overlayEntry?.remove();
@@ -125,65 +128,69 @@ class _CustomAppBarState extends State<CustomAppBar> {
               border: Border.all(color: ColorSys.primary.withOpacity(0.2)),
             ),
             child: Obx(
-                  () => searchResults.isEmpty
+              () => searchResults.isEmpty
                   ? const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('No results found'),
-              )
+                      padding: EdgeInsets.all(16),
+                      child: Text('No results found'),
+                    )
                   : ListView.builder(
-                shrinkWrap: true,
-                itemCount: searchResults.length,
-                itemBuilder: (context, index) {
-                  final content = searchResults[index];
-                  return ListTile(
-                    title: Text(
-                      content.title,
-                      style: appTheme.bodyMedium?.copyWith(
-                        color: ColorSys.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      shrinkWrap: true,
+                      itemCount: searchResults.length,
+                      itemBuilder: (context, index) {
+                        final content = searchResults[index];
+                        return ListTile(
+                          title: Text(
+                            content.title,
+                            style: appTheme.bodyMedium?.copyWith(
+                              color: ColorSys.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          subtitle: Text(
+                            content.type,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: appTheme.bodySmall?.copyWith(
+                              color: ColorSys.primary.withOpacity(0.7),
+                            ),
+                          ),
+                          onTap: () async {
+                            // Fetch ContentData
+                            final dbService = DatabaseService();
+                            final contentData =
+                                await _loadContentData(content.id);
+
+                            // Fetch section to get moduleId
+                            final section = await dbService.sectionDao
+                                .getSectionById(content.sectionId);
+                            if (section == null) {
+                              Get.snackbar(
+                                  'Error', 'Section not found for content');
+                              return;
+                            }
+
+                            // Fetch module to get moduleNumber
+                            final module = await dbService.moduleDao
+                                .getModuleById(section.moduleId);
+
+                            // Navigate to the content screen
+                            navigateToContentScreen(
+                              type: content.type,
+                              contentId: content.id,
+                              title: content.title,
+                              moduleNumber: "1",
+                              data: contentData,
+                            );
+
+                            // Clear search and overlay
+                            isSearchActive.value = false;
+                            _searchController.clear();
+                            searchResults.clear();
+                            _removeOverlay();
+                          },
+                        );
+                      },
                     ),
-                    subtitle: Text(
-                      content.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: appTheme.bodySmall?.copyWith(
-                        color: ColorSys.primary.withOpacity(0.7),
-                      ),
-                    ),
-                    onTap: () async {
-                      // Fetch ContentData
-                      final dbService = DatabaseService();
-                      final contentData = await _loadContentData(content.id);
-
-                      // Fetch section to get moduleId
-                      final section = await dbService.sectionDao.getSectionById(content.sectionId);
-                      if (section == null) {
-                        Get.snackbar('Error', 'Section not found for content');
-                        return;
-                      }
-
-                      // Fetch module to get moduleNumber
-                      final module = await dbService.moduleDao.getModuleById(section.moduleId);
-
-                      // Navigate to the content screen
-                      navigateToContentScreen(
-                        type: content.type,
-                        contentId: content.id,
-                        title: content.title,
-                        moduleNumber: "1",
-                        data: contentData,
-                      );
-
-                      // Clear search and overlay
-                      isSearchActive.value = false;
-                      _searchController.clear();
-                      searchResults.clear();
-                      _removeOverlay();
-                    },
-                  );
-                },
-              ),
             ),
           ),
         ),
@@ -222,14 +229,14 @@ class _CustomAppBarState extends State<CustomAppBar> {
     final dbService = DatabaseService();
     // Fetch Images
     List<ContentImageEntity> imageEntities =
-    await dbService.contentImageDao.getImagesByContentId(contentId);
+        await dbService.contentImageDao.getImagesByContentId(contentId);
     List<String>? images = imageEntities.isNotEmpty
         ? imageEntities.map((e) => e.imageUrl).toList()
         : null;
 
     // Fetch Video
     ContentVideoEntity? videoEntity =
-    await dbService.contentVideoDao.getVideoByContentId(contentId);
+        await dbService.contentVideoDao.getVideoByContentId(contentId);
     String? videoUrl = videoEntity?.videoUrl;
 
     // Fetch Interactive Questions and their Options
@@ -237,22 +244,22 @@ class _CustomAppBarState extends State<CustomAppBar> {
         .interactiveQuestionDao
         .getQuestionsByContentId(contentId);
     List<InteractiveQuestion>? interactiveQuestions =
-    interactiveEntities.isNotEmpty
-        ? await Future.wait(interactiveEntities.map((e) async {
-      List<InteractiveQuestionOptionEntity> optionEntities =
-      await dbService.interactiveQuestionOptionDao
-          .getOptionsByQuestionId(e.id!);
-      List<QuestionOption> options = optionEntities
-          .map((opt) => QuestionOption(text: opt.optionText))
-          .toList();
-      return InteractiveQuestion(
-        timestamp: e.timestamp,
-        question: e.question,
-        options: options,
-        correctAnswerIndex: e.correctAnswerIndex,
-      );
-    }).toList())
-        : null;
+        interactiveEntities.isNotEmpty
+            ? await Future.wait(interactiveEntities.map((e) async {
+                List<InteractiveQuestionOptionEntity> optionEntities =
+                    await dbService.interactiveQuestionOptionDao
+                        .getOptionsByQuestionId(e.id!);
+                List<QuestionOption> options = optionEntities
+                    .map((opt) => QuestionOption(text: opt.optionText))
+                    .toList();
+                return InteractiveQuestion(
+                  timestamp: e.timestamp,
+                  question: e.question,
+                  options: options,
+                  correctAnswerIndex: e.correctAnswerIndex,
+                );
+              }).toList())
+            : null;
 
     // Fetch Isometric Game Images
     List<IsometricGameImageEntity> isometricEntities = await dbService
@@ -260,12 +267,12 @@ class _CustomAppBarState extends State<CustomAppBar> {
         .getIsometricGameImagesByContentId(contentId);
     List<IsometricGameImage>? isometricGameImages = isometricEntities.isNotEmpty
         ? isometricEntities
-        .map((e) => IsometricGameImage(
-        title: e.title,
-        imageUrl: e.imageUrl,
-        correctPosition: Point(e.correctX, e.correctY),
-        isPrePlaced: e.isPrePlaced))
-        .toList()
+            .map((e) => IsometricGameImage(
+                title: e.title,
+                imageUrl: e.imageUrl,
+                correctPosition: Point(e.correctX, e.correctY),
+                isPrePlaced: e.isPrePlaced))
+            .toList()
         : null;
 
     // Fetch Knob Game Images
@@ -273,20 +280,20 @@ class _CustomAppBarState extends State<CustomAppBar> {
         .getKnobGameImagesByContentId(contentId);
     List<KnobGameImage>? knobGameImages = knobEntities.isNotEmpty
         ? knobEntities
-        .map((e) => KnobGameImage(
-      contentId: e.contentId,
-      imageUrl: e.imageUrl,
-      hotImageUrl: e.hotImageUrl,
-      coldImageUrl: e.coldImageUrl,
-      isHeatSensitive: e.isHeatSensitive,
-      vaccineName: e.vaccineName,
-    ))
-        .toList()
+            .map((e) => KnobGameImage(
+                  contentId: e.contentId,
+                  imageUrl: e.imageUrl,
+                  hotImageUrl: e.hotImageUrl,
+                  coldImageUrl: e.coldImageUrl,
+                  isHeatSensitive: e.isHeatSensitive,
+                  vaccineName: e.vaccineName,
+                ))
+            .toList()
         : null;
 
     // Fetch Spot Images & Positions
     List<SpotImageEntity> spotImageEntities =
-    await dbService.spotImageDao.getSpotImagesByContentId(contentId);
+        await dbService.spotImageDao.getSpotImagesByContentId(contentId);
     List<SpotImage> spotImages = [];
 
     for (SpotImageEntity spotImageEntity in spotImageEntities) {
@@ -295,11 +302,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
           .getSpotPositionsBySpotImageId(spotImageEntity.id!);
       List<SpotPosition> positions = positionEntities
           .map((p) => SpotPosition(
-        x: p.x,
-        y: p.y,
-        title: p.title,
-        description: p.description,
-      ))
+                x: p.x,
+                y: p.y,
+                title: p.title,
+                description: p.description,
+              ))
           .toList();
 
       spotImages.add(SpotImage(
@@ -313,16 +320,16 @@ class _CustomAppBarState extends State<CustomAppBar> {
         .dragAndDropGameItemDao
         .getGameItemsByContentId(contentId);
     List<DragAndDropGameItem>? dragAndDropGameItems =
-    dragAndDropEntities.isNotEmpty
-        ? dragAndDropEntities
-        .map((e) => DragAndDropGameItem(
-      id: e.id,
-      imageUrl: e.imageUrl,
-      title: e.title,
-      correctTileIndex: e.correctTileIndex,
-    ))
-        .toList()
-        : null;
+        dragAndDropEntities.isNotEmpty
+            ? dragAndDropEntities
+                .map((e) => DragAndDropGameItem(
+                      id: e.id,
+                      imageUrl: e.imageUrl,
+                      title: e.title,
+                      correctTileIndex: e.correctTileIndex,
+                    ))
+                .toList()
+            : null;
 
     // Return ContentData
     return ContentData(
@@ -360,11 +367,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
       case 'comic':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => ComicScreen(
-            title: title,
-            images: data.images!,
-            contentId: contentId,
-            moduleNumber: moduleNumber,
-          ));
+                title: title,
+                images: data.images!,
+                contentId: contentId,
+                moduleNumber: moduleNumber,
+              ));
         } else {
           Get.snackbar('Error', 'No comic images available');
         }
@@ -372,11 +379,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
       case 'presentation':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => PresentationScreen(
-            title: title,
-            images: data.images!,
-            contentId: contentId,
-            moduleNumber: moduleNumber,
-          ));
+                title: title,
+                images: data.images!,
+                contentId: contentId,
+                moduleNumber: moduleNumber,
+              ));
         } else {
           Get.snackbar('Error', 'No presentation images available');
         }
@@ -384,11 +391,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
       case 'flashcards':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => FlashcardsScreen(
-            title: title,
-            images: data.images!,
-            contentId: contentId,
-            moduleNumber: moduleNumber,
-          ));
+                title: title,
+                images: data.images!,
+                contentId: contentId,
+                moduleNumber: moduleNumber,
+              ));
         } else {
           Get.snackbar('Error', 'No flashcards available');
         }
@@ -396,11 +403,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
       case 'video':
         if (data.videoUrl != null) {
           Get.to(() => InteractiveVideoScreen(
-            title: title,
-            data: data,
-            contentId: contentId,
-            moduleNumber: moduleNumber,
-          ));
+                title: title,
+                data: data,
+                contentId: contentId,
+                moduleNumber: moduleNumber,
+              ));
         } else {
           Get.snackbar('Error', 'No video URL provided');
         }
@@ -419,11 +426,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
       case 'knobGame':
         if (data.knobGameImages != null && data.knobGameImages!.isNotEmpty) {
           Get.to(() => KnobGameScreen(
-            imageData: data.knobGameImages!,
-            contentId: contentId,
-            moduleNumber: moduleNumber,
-            title: title,
-          ));
+                imageData: data.knobGameImages!,
+                contentId: contentId,
+                moduleNumber: moduleNumber,
+                title: title,
+              ));
         } else {
           Get.snackbar('Error', 'No knob game images available');
         }
@@ -432,9 +439,9 @@ class _CustomAppBarState extends State<CustomAppBar> {
         if (data.isometricGameImages != null &&
             data.isometricGameImages!.isNotEmpty) {
           Get.to(() => IsometricGameScreen(
-            gameImages: data.isometricGameImages!,
-            contentId: contentId,
-          ));
+                gameImages: data.isometricGameImages!,
+                contentId: contentId,
+              ));
         } else {
           Get.snackbar('Error', 'No isometric game images available');
         }
@@ -455,6 +462,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
         Get.snackbar('Error', 'Unsupported content type');
     }
   }
+
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
@@ -463,182 +471,182 @@ class _CustomAppBarState extends State<CustomAppBar> {
     const double actionIconSpacing = 16.0;
 
     return Obx(
-          () => AppBar(
+      () => AppBar(
         scrolledUnderElevation: 0,
         backgroundColor: Colors.white,
         elevation: 0,
         title: isSearchActive.value
             ? TextField(
-          controller: _searchController,
-          focusNode: _searchFocusNode,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: 'Search contents...',
-            border: InputBorder.none,
-            hintStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: ColorSys.primary.withOpacity(0.6),
-            ),
-          ),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: ColorSys.primary,
-          ),
-          onChanged: (value) async {
-            await _searchContents(value);
-          },
-          onSubmitted: (value) {
-            if (widget.onSearchPressed != null) {
-              widget.onSearchPressed!();
-            }
-          },
-        )
-            : widget.title != null
-            ? Text(
-          widget.title!,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: ColorSys.primary,
-            fontWeight: FontWeight.bold,
-          ),
-        )
-            : const SizedBox.shrink(),
-        centerTitle: false,
-        leading: widget.showBackButton
-            ? GestureDetector(
-          onTap: widget.onBackPressed ??
-                  () {
-                if (isSearchActive.value) {
-                  isSearchActive.value = false;
-                  _searchController.clear();
-                  searchResults.clear();
-                  _removeOverlay();
-                } else {
-                  Get.back();
-                }
-              },
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: ColorSys.colorBlue1000,
-            size: iconSize * 0.8,
-          ),
-        )
-            : Padding(
-          padding: const EdgeInsets.only(left: 24),
-          child: Image.asset(
-            "assets/images/app-logo.png",
-          ),
-        ),
-        actions: isSearchActive.value
-            ? [
-          Padding(
-            padding: const EdgeInsets.only(right: actionIconSpacing),
-            child: GestureDetector(
-              onTap: () {
-                isSearchActive.value = false;
-                _searchController.clear();
-                searchResults.clear();
-                _removeOverlay();
-              },
-              child: Icon(
-                Icons.close,
-                color: ColorSys.colorBlue1000,
-                size: iconSize,
-              ),
-            ),
-          ),
-        ]
-            : [
-          if (widget.showSearchIcon)
-            Padding(
-              padding: const EdgeInsets.only(right: actionIconSpacing),
-              child: GestureDetector(
-                onTap: () {
-                  isSearchActive.value = true;
-                  _searchFocusNode.requestFocus();
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: 'Search contents...',
+                  border: InputBorder.none,
+                  hintStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: ColorSys.primary.withOpacity(0.6),
+                      ),
+                ),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: ColorSys.primary,
+                    ),
+                onChanged: (value) async {
+                  await _searchContents(value);
+                },
+                onSubmitted: (value) {
                   if (widget.onSearchPressed != null) {
                     widget.onSearchPressed!();
                   }
                 },
+              )
+            : widget.title != null
+                ? Text(
+                    widget.title!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: ColorSys.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  )
+                : const SizedBox.shrink(),
+        centerTitle: false,
+        leading: widget.showBackButton
+            ? GestureDetector(
+                onTap: widget.onBackPressed ??
+                    () {
+                      if (isSearchActive.value) {
+                        isSearchActive.value = false;
+                        _searchController.clear();
+                        searchResults.clear();
+                        _removeOverlay();
+                      } else {
+                        Get.back();
+                      }
+                    },
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: ColorSys.colorBlue1000,
+                  size: iconSize * 0.8,
+                ),
+              )
+            : Padding(
+                padding: const EdgeInsets.only(left: 24),
                 child: Image.asset(
-                  "assets/images/Search.png",
-                  width: iconSize * 0.8,
+                  "assets/images/app-logo.png",
                 ),
               ),
-            ),
-          if (widget.showNotificationIcon)
-            Padding(
-              padding: const EdgeInsets.only(right: actionIconSpacing),
-              child: GestureDetector(
-                onTap: () {
-                  Get.to(() => NotificationScreen());
-                },
-                child: Image.asset(
-                  "assets/images/Notification.png",
-                  width: iconSize,
-                ),
-              ),
-            ),
-          if (widget.showFavoriteIcon)
-            Padding(
-              padding: const EdgeInsets.only(right: actionIconSpacing),
-              child: IconButton(
-                icon: Image.asset(
-                  "assets/images/ic-fav.png",
-                  width: iconSize,
-                ),
-                onPressed: widget.onFavoritePressed,
-              ),
-            ),
-          if (widget.showBookmark)
-            Padding(
-              padding: const EdgeInsets.only(right: actionIconSpacing),
-              child: GestureDetector(
-                onTap: () {
-                  isBookmarked.value = !isBookmarked.value;
-                  if (widget.onBookmarkPressed != null) {
-                    widget.onBookmarkPressed!();
-                  }
-                },
-                child: Obx(
-                      () => SvgPicture.asset(
-                    isBookmarked.value
-                        ? "assets/images/bookmark-filled.svg"
-                        : "assets/images/bookmark.svg",
-                    width: iconSize * 0.7,
+        actions: isSearchActive.value
+            ? [
+                Padding(
+                  padding: const EdgeInsets.only(right: actionIconSpacing),
+                  child: GestureDetector(
+                    onTap: () {
+                      isSearchActive.value = false;
+                      _searchController.clear();
+                      searchResults.clear();
+                      _removeOverlay();
+                    },
+                    child: Icon(
+                      Icons.close,
+                      color: ColorSys.colorBlue1000,
+                      size: iconSize,
+                    ),
                   ),
                 ),
-              ),
-            ),
-          if (widget.showThreeDots)
-            Padding(
-              padding: const EdgeInsets.only(right: actionIconSpacing),
-              child: IconButton(
-                icon: Icon(
-                  Icons.more_vert,
-                  color: ColorSys.colorBlue1000,
-                  size: iconSize,
-                ),
-                onPressed: widget.onThreeDotsPressed,
-              ),
-            ),
-          if (widget.showProfileImage)
-            GestureDetector(
-              onTap: () {
-                if (widget.showcaseKeys != null &&
-                    widget.showcaseKeys!.isNotEmpty) {
-                  startShowcase(context);
-                } else {
-                  Get.to(() => ChatbotScreen());
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.only(right: 15.0),
-                child: Image.asset(
-                  "assets/images/app-bird.png",
-                  width: iconSize,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-        ],
+              ]
+            : [
+                if (widget.showSearchIcon)
+                  Padding(
+                    padding: const EdgeInsets.only(right: actionIconSpacing),
+                    child: GestureDetector(
+                      onTap: () {
+                        isSearchActive.value = true;
+                        _searchFocusNode.requestFocus();
+                        if (widget.onSearchPressed != null) {
+                          widget.onSearchPressed!();
+                        }
+                      },
+                      child: Image.asset(
+                        "assets/images/Search.png",
+                        width: iconSize * 0.8,
+                      ),
+                    ),
+                  ),
+                if (widget.showNotificationIcon)
+                  Padding(
+                    padding: const EdgeInsets.only(right: actionIconSpacing),
+                    child: GestureDetector(
+                      onTap: () {
+                        Get.to(() => NotificationScreen());
+                      },
+                      child: Image.asset(
+                        "assets/images/Notification.png",
+                        width: iconSize,
+                      ),
+                    ),
+                  ),
+                if (widget.showFavoriteIcon)
+                  Padding(
+                    padding: const EdgeInsets.only(right: actionIconSpacing),
+                    child: IconButton(
+                      icon: Image.asset(
+                        "assets/images/ic-fav.png",
+                        width: iconSize,
+                      ),
+                      onPressed: widget.onFavoritePressed,
+                    ),
+                  ),
+                if (widget.showBookmark)
+                  Padding(
+                    padding: const EdgeInsets.only(right: actionIconSpacing),
+                    child: GestureDetector(
+                      onTap: () {
+                        isBookmarked.value = !isBookmarked.value;
+                        if (widget.onBookmarkPressed != null) {
+                          widget.onBookmarkPressed!();
+                        }
+                      },
+                      child: Obx(
+                        () => SvgPicture.asset(
+                          isBookmarked.value
+                              ? "assets/images/bookmark-filled.svg"
+                              : "assets/images/bookmark.svg",
+                          width: iconSize * 0.7,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (widget.showThreeDots)
+                  Padding(
+                    padding: const EdgeInsets.only(right: actionIconSpacing),
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: ColorSys.colorBlue1000,
+                        size: iconSize,
+                      ),
+                      onPressed: widget.onThreeDotsPressed,
+                    ),
+                  ),
+                if (widget.showProfileImage)
+                  GestureDetector(
+                    onTap: () {
+                      if (widget.showcaseKeys != null &&
+                          widget.showcaseKeys!.isNotEmpty) {
+                        startShowcase(context);
+                      } else {
+                        Get.to(() => ChatbotScreen());
+                      }
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 15.0),
+                      child: Image.asset(
+                        "assets/images/app-bird.png",
+                        width: iconSize,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+              ],
       ),
     );
   }

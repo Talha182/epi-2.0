@@ -156,7 +156,7 @@ class _ContentScreenState extends State<ContentScreen> {
                   if (module.preTest != null)
                     ContentTile(
                       title: module.preTest!.title!,
-                      showProgress: true,
+                      showProgress: false,
                       icon: 'assets/images/video.svg',
                       onTap: () {
                         Get.to(() => QuizScreen(
@@ -165,6 +165,7 @@ class _ContentScreenState extends State<ContentScreen> {
                               moduleId: module.id,
                               moduleTitle: module.title,
                               testType: 'pre-test',
+
                             ));
                       },
                       contentId: 0,
