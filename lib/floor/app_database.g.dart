@@ -1050,6 +1050,20 @@ class _$ContentDao extends ContentDao {
   }
 
   @override
+  Future<List<ContentEntity>> searchContents(String query) async {
+    return _queryAdapter.queryList(
+        'SELECT * from contents WHERE title LIKE ?1 OR description LIKE ?1',
+        mapper: (Map<String, Object?> row) => ContentEntity(
+            id: row['id'] as int,
+            sectionId: row['sectionId'] as int,
+            title: row['title'] as String,
+            description: row['description'] as String,
+            type: row['type'] as String,
+            progress: row['progress'] as double),
+        arguments: [query]);
+  }
+
+  @override
   Future<int> insertContent(ContentEntity content) {
     return _contentEntityInsertionAdapter.insertAndReturnId(
         content, OnConflictStrategy.replace);

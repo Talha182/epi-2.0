@@ -39,6 +39,9 @@ abstract class ContentDao {
 ''')
   Future<int?> getModuleIdByContentId(int contentId);
 
+  @Query('SELECT * from contents WHERE title LIKE :query OR description LIKE :query')
+  Future<List<ContentEntity>> searchContents(String query);
+
 }
 
 @dao
