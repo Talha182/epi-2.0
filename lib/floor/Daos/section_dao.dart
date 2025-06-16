@@ -4,6 +4,8 @@ import '../Entities/section_entity.dart';
 @dao
 abstract class SectionDao {
   // Insert a section
+
+
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<int> insertSection(SectionEntity section);
 

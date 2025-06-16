@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:epi/screens/notification/notification_screen.dart';
 import 'package:epi/screens/chatbot_screen.dart';
 import 'package:epi/utils/ColorsSys.dart';
@@ -7,6 +9,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:showcaseview/showcaseview.dart';
+
+import '../floor/Entities/dd_entity.dart';
+import '../floor/Entities/interactive_video_entity.dart';
+import '../floor/Entities/isometric_game_entity.dart';
+import '../floor/Entities/knob_game_entity.dart';
+import '../floor/Entities/spot_image_entity.dart';
+import '../models/content_model.dart';
+import '../models/hotspot_model.dart';
+import '../models/interactive_video_model.dart';
+import '../models/isometric_game_model.dart';
+import '../models/knob_game_model.dart';
+import '../screens/content_types/comic.dart';
+import '../screens/content_types/drag_drop_grid_screen.dart';
+import '../screens/content_types/flashcards/flashcard_screen.dart';
+import '../screens/content_types/hotspotScreen.dart';
+import '../screens/content_types/interactive_video.dart';
+import '../screens/content_types/knog_game.dart';
+import '../screens/content_types/map_game.dart';
+import '../screens/content_types/presentation_screen.dart';
+import '../screens/contents/content_controller.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final String? title;
@@ -52,7 +74,6 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
-
 class _CustomAppBarState extends State<CustomAppBar> {
   final RxBool isBookmarked = false.obs;
   final RxBool isSearchActive = false.obs;
@@ -60,6 +81,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   OverlayEntry? _overlayEntry;
+  final ContentController contentController = Get.put(ContentController());
 
   @override
   void dispose() {
@@ -129,9 +151,35 @@ class _CustomAppBarState extends State<CustomAppBar> {
                         color: ColorSys.primary.withOpacity(0.7),
                       ),
                     ),
-                    onTap: () {
-// Add navigation or action for content tap
-                      print('Tapped content: ${content.title}');
+                    onTap: () async {
+                      // Fetch ContentData
+                      final dbService = DatabaseService();
+                      final contentData = await _loadContentData(content.id);
+
+                      // Fetch section to get moduleId
+                      final section = await dbService.sectionDao.getSectionById(content.sectionId);
+                      if (section == null) {
+                        Get.snackbar('Error', 'Section not found for content');
+                        return;
+                      }
+
+                      // Fetch module to get moduleNumber
+                      final module = await dbService.moduleDao.getModuleById(section.moduleId);
+
+                      // Navigate to the content screen
+                      navigateToContentScreen(
+                        type: content.type,
+                        contentId: content.id,
+                        title: content.title,
+                        moduleNumber: "1",
+                        data: contentData,
+                      );
+
+                      // Clear search and overlay
+                      isSearchActive.value = false;
+                      _searchController.clear();
+                      searchResults.clear();
+                      _removeOverlay();
                     },
                   );
                 },
@@ -169,6 +217,244 @@ class _CustomAppBarState extends State<CustomAppBar> {
     }
   }
 
+  // Reused _loadContentData from ContentScreen
+  Future<ContentData?> _loadContentData(int contentId) async {
+    final dbService = DatabaseService();
+    // Fetch Images
+    List<ContentImageEntity> imageEntities =
+    await dbService.contentImageDao.getImagesByContentId(contentId);
+    List<String>? images = imageEntities.isNotEmpty
+        ? imageEntities.map((e) => e.imageUrl).toList()
+        : null;
+
+    // Fetch Video
+    ContentVideoEntity? videoEntity =
+    await dbService.contentVideoDao.getVideoByContentId(contentId);
+    String? videoUrl = videoEntity?.videoUrl;
+
+    // Fetch Interactive Questions and their Options
+    List<InteractiveQuestionEntity> interactiveEntities = await dbService
+        .interactiveQuestionDao
+        .getQuestionsByContentId(contentId);
+    List<InteractiveQuestion>? interactiveQuestions =
+    interactiveEntities.isNotEmpty
+        ? await Future.wait(interactiveEntities.map((e) async {
+      List<InteractiveQuestionOptionEntity> optionEntities =
+      await dbService.interactiveQuestionOptionDao
+          .getOptionsByQuestionId(e.id!);
+      List<QuestionOption> options = optionEntities
+          .map((opt) => QuestionOption(text: opt.optionText))
+          .toList();
+      return InteractiveQuestion(
+        timestamp: e.timestamp,
+        question: e.question,
+        options: options,
+        correctAnswerIndex: e.correctAnswerIndex,
+      );
+    }).toList())
+        : null;
+
+    // Fetch Isometric Game Images
+    List<IsometricGameImageEntity> isometricEntities = await dbService
+        .isometricGameImageDao
+        .getIsometricGameImagesByContentId(contentId);
+    List<IsometricGameImage>? isometricGameImages = isometricEntities.isNotEmpty
+        ? isometricEntities
+        .map((e) => IsometricGameImage(
+        title: e.title,
+        imageUrl: e.imageUrl,
+        correctPosition: Point(e.correctX, e.correctY),
+        isPrePlaced: e.isPrePlaced))
+        .toList()
+        : null;
+
+    // Fetch Knob Game Images
+    List<KnobGameImageEntity> knobEntities = await dbService.knobGameImageDao
+        .getKnobGameImagesByContentId(contentId);
+    List<KnobGameImage>? knobGameImages = knobEntities.isNotEmpty
+        ? knobEntities
+        .map((e) => KnobGameImage(
+      contentId: e.contentId,
+      imageUrl: e.imageUrl,
+      hotImageUrl: e.hotImageUrl,
+      coldImageUrl: e.coldImageUrl,
+      isHeatSensitive: e.isHeatSensitive,
+      vaccineName: e.vaccineName,
+    ))
+        .toList()
+        : null;
+
+    // Fetch Spot Images & Positions
+    List<SpotImageEntity> spotImageEntities =
+    await dbService.spotImageDao.getSpotImagesByContentId(contentId);
+    List<SpotImage> spotImages = [];
+
+    for (SpotImageEntity spotImageEntity in spotImageEntities) {
+      List<SpotPositionEntity> positionEntities = await dbService
+          .spotPositionDao
+          .getSpotPositionsBySpotImageId(spotImageEntity.id!);
+      List<SpotPosition> positions = positionEntities
+          .map((p) => SpotPosition(
+        x: p.x,
+        y: p.y,
+        title: p.title,
+        description: p.description,
+      ))
+          .toList();
+
+      spotImages.add(SpotImage(
+        imageUrl: spotImageEntity.imageUrl,
+        positions: positions,
+      ));
+    }
+
+    // Fetch Drag and Drop Game Items
+    List<DragAndDropGameItemEntity> dragAndDropEntities = await dbService
+        .dragAndDropGameItemDao
+        .getGameItemsByContentId(contentId);
+    List<DragAndDropGameItem>? dragAndDropGameItems =
+    dragAndDropEntities.isNotEmpty
+        ? dragAndDropEntities
+        .map((e) => DragAndDropGameItem(
+      id: e.id,
+      imageUrl: e.imageUrl,
+      title: e.title,
+      correctTileIndex: e.correctTileIndex,
+    ))
+        .toList()
+        : null;
+
+    // Return ContentData
+    return ContentData(
+      images: images,
+      videoUrl: videoUrl,
+      interactiveQuestions: interactiveQuestions,
+      isometricGameImages: isometricGameImages,
+      knobGameImages: knobGameImages,
+      spotImages: spotImages.isNotEmpty ? spotImages : null,
+      dragAndDropGameItems: dragAndDropGameItems,
+    );
+  }
+
+  // Reused navigateToContentScreen from ContentScreen
+  void navigateToContentScreen({
+    required String type,
+    required int contentId,
+    required String title,
+    required String moduleNumber,
+    required ContentData? data,
+  }) {
+    contentController.saveLastVisitedContent(
+      moduleId: contentController.currentModule.value?.id ?? 0,
+      contentId: contentId,
+      type: type,
+      title: title,
+      data: data,
+    );
+
+    if (data == null) {
+      Get.snackbar('Error', 'No content data available');
+      return;
+    }
+    switch (type) {
+      case 'comic':
+        if (data.images != null && data.images!.isNotEmpty) {
+          Get.to(() => ComicScreen(
+            title: title,
+            images: data.images!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
+        } else {
+          Get.snackbar('Error', 'No comic images available');
+        }
+        break;
+      case 'presentation':
+        if (data.images != null && data.images!.isNotEmpty) {
+          Get.to(() => PresentationScreen(
+            title: title,
+            images: data.images!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
+        } else {
+          Get.snackbar('Error', 'No presentation images available');
+        }
+        break;
+      case 'flashcards':
+        if (data.images != null && data.images!.isNotEmpty) {
+          Get.to(() => FlashcardsScreen(
+            title: title,
+            images: data.images!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
+        } else {
+          Get.snackbar('Error', 'No flashcards available');
+        }
+        break;
+      case 'video':
+        if (data.videoUrl != null) {
+          Get.to(() => InteractiveVideoScreen(
+            title: title,
+            data: data,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
+        } else {
+          Get.snackbar('Error', 'No video URL provided');
+        }
+        break;
+      case 'spotImage':
+        if (data.spotImages != null && data.spotImages!.isNotEmpty) {
+          Get.to(() => HotspotScreen(
+              contentData: data,
+              contentId: contentId,
+              moduleNumber: moduleNumber,
+              title: title));
+        } else {
+          Get.snackbar('Error', 'No hotspot images available');
+        }
+        break;
+      case 'knobGame':
+        if (data.knobGameImages != null && data.knobGameImages!.isNotEmpty) {
+          Get.to(() => KnobGameScreen(
+            imageData: data.knobGameImages!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+            title: title,
+          ));
+        } else {
+          Get.snackbar('Error', 'No knob game images available');
+        }
+        break;
+      case 'isometricGame':
+        if (data.isometricGameImages != null &&
+            data.isometricGameImages!.isNotEmpty) {
+          Get.to(() => IsometricGameScreen(
+            gameImages: data.isometricGameImages!,
+            contentId: contentId,
+          ));
+        } else {
+          Get.snackbar('Error', 'No isometric game images available');
+        }
+        break;
+      case 'dragAndDrop':
+        if (data.dragAndDropGameItems != null &&
+            data.dragAndDropGameItems!.isNotEmpty) {
+          Get.to(() => ColdChainGame(
+              title: title,
+              moduleNumber: moduleNumber,
+              gameItems: data.dragAndDropGameItems!,
+              contentId: contentId));
+        } else {
+          Get.snackbar('Error', 'No drag and drop game items available');
+        }
+        break;
+      default:
+        Get.snackbar('Error', 'Unsupported content type');
+    }
+  }
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
