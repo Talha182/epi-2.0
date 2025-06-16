@@ -9,7 +9,7 @@ class UserXP {
   final int xpEarned;
   final int moduleId;
   final String moduleTitle;
-  final String testType; // 'pre-test' or 'post-test'
+  final String testType;
 
   UserXP({
     this.id,
