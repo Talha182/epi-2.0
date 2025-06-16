@@ -67,18 +67,18 @@ class _ColdChainGameState extends State<ColdChainGame> {
   }
 
   void _calculatePoints(Size size) {
-    // Calculate responsive points based on screen width and height
+    // Calculate responsive points with y-coordinates shifted lower
     final width = size.width;
     final height = size.height;
     points = [
-      Offset(width * 0.80, height * 0.05), // Top right
-      Offset(width * 0.55, height * 0.12), // Mid right
-      Offset(width * 0.18, height * 0.06), // Top left
-      Offset(width * 0.10, height * 0.18), // Upper left
-      Offset(width * 0.45, height * 0.24), // Center
-      Offset(width * 0.78, height * 0.27), // Lower right
-      Offset(width * 0.53, height * 0.37), // Lower mid
-      Offset(width * 0.15, height * 0.35), // Lower left
+      Offset(width * 0.80, height * 0.08),
+      Offset(width * 0.55, height * 0.15),
+      Offset(width * 0.18, height * 0.09),
+      Offset(width * 0.10, height * 0.21),
+      Offset(width * 0.45, height * 0.27),
+      Offset(width * 0.78, height * 0.30),
+      Offset(width * 0.53, height * 0.40),
+      Offset(width * 0.15, height * 0.38),
     ];
   }
 
