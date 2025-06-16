@@ -42,19 +42,23 @@ class ReportScreen extends StatelessWidget {
 
           final userXpList = snapshot.data!;
 
-          // Group by moduleId and average XP
+// Group by moduleId
           Map<int, List<UserXP>> moduleMap = {};
           for (var xp in userXpList) {
             moduleMap.putIfAbsent(xp.moduleId, () => []).add(xp);
           }
 
-// Calculate average XP per module
+// Calculate average performance percentage per module
           List<MapEntry<int, double>> moduleAvgList =
               moduleMap.entries.map((entry) {
-            final avgXP =
-                entry.value.map((e) => e.xpEarned).reduce((a, b) => a + b) /
-                    entry.value.length;
-            return MapEntry(entry.key, avgXP);
+            final totalQuestions =
+                entry.value.fold<double>(0, (sum, e) => sum + e.totalQuestions);
+            final correctQuestions = entry.value
+                .fold<double>(0, (sum, e) => sum + e.correctQuestions);
+            final avgPerformance = totalQuestions > 0
+                ? (correctQuestions / totalQuestions) * 100
+                : 0.0;
+            return MapEntry(entry.key, avgPerformance);
           }).toList();
 
 // Sort to find best and worst scored modules
@@ -71,7 +75,7 @@ class ReportScreen extends StatelessWidget {
 // Prepare data for chart
           final List<ChartData> chartData = [];
           for (int i = 0; i < moduleAvgList.length; i++) {
-            chartData.add(ChartData(i + 1, moduleAvgList[i].value / 2));
+            chartData.add(ChartData(i + 1, moduleAvgList[i].value));
           }
 
           final preTest =
@@ -110,10 +114,12 @@ class ReportScreen extends StatelessWidget {
                       majorGridLines: MajorGridLines(
                           width: 1, dashArray: [5, 0], color: Colors.red),
                       majorTickLines: MajorTickLines(width: 0),
+                      placeLabelsNearAxisLine: true,
+                      labelAlignment: LabelAlignment.start,
                     ),
                     primaryYAxis: NumericAxis(
                       title: AxisTitle(
-                        text: 'Performance',
+                        text: 'Performance (%)',
                         textStyle: appTheme.bodySmall?.copyWith(
                             fontSize: screenWidth * 0.035,
                             fontWeight: FontWeight.bold,
@@ -127,23 +133,22 @@ class ReportScreen extends StatelessWidget {
                       majorTickLines: MajorTickLines(width: 0),
                       minimum: 0,
                       maximum: 100,
+                      isInversed: false,
                     ),
                     plotAreaBorderWidth: 0,
                     series: <CartesianSeries<ChartData, int>>[
                       ColumnSeries<ChartData, int>(
                         dataSource: chartData,
-                        xValueMapper: (ChartData data, _) =>
-                            data.module, // now 1, 2, 3...
+                        xValueMapper: (ChartData data, _) => data.module,
                         yValueMapper: (ChartData data, _) => data.performance,
                         color: ColorSys.primary,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(10),
-                          topRight: Radius.circular(10),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(10),
                         ),
-                        width: chartData.length == 1
-                            ? 0.2
-                            : 0.6, // narrower bar if only one
-                        spacing: 0.3,
+                        width: chartData.length == 1 ? 0.2 : 0.6,
+                        spacing: chartData.length == 1 ? 0.0 : 0.3,
+                        pointColorMapper: (ChartData data, _) =>
+                            ColorSys.primary,
                       ),
                     ],
                   ),
