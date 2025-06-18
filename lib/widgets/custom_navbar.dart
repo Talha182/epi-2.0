@@ -5,7 +5,6 @@ import 'package:epi/screens/settings/setting_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import '../screens/modules/module_screen.dart';
 import '../utils/ColorsSys.dart';
 import 'custom_navbar_controller.dart';
@@ -16,72 +15,79 @@ class CustomNavbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navController = Get.find<CustomNavbarController>();
-    return
-        PersistentTabView(  
-          bottomScreenMargin: 30,
-          context,
-          controller: navController.tabController,
-          screens: _buildScreens(),
-          items: _navBarsItems(navController, context),
-          navBarStyle: NavBarStyle.simple,
-          navBarHeight: 65,
-          onItemSelected: (index) {
-            navController.currentIndex.value = index;
-          },
-        );
+    return Scaffold(
+      body: Obx(() => _buildScreens()[navController.currentIndex.value]),
+      bottomNavigationBar: Obx(() => BottomNavigationBar(
+        currentIndex: navController.currentIndex.value,
+        onTap: (index) {
+          navController.currentIndex.value = index;
+        },
+        items: _navBarsItems(navController, context),
+        selectedItemColor: ColorSys.primary,
+        unselectedItemColor: Colors.grey,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: Colors.white,
+        elevation: 8,
+        selectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 11,
+          letterSpacing: -0.2,
+          color: ColorSys.colorBlue1000,
+          fontWeight: FontWeight.w500,
+        ),
+        unselectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 11,
+          letterSpacing: -0.2,
+          color: Colors.grey,
+          fontWeight: FontWeight.w500,
+        ),
+      )),
+    );
   }
 
   List<Widget> _buildScreens() => [
-        SettingScreen(),
-        ReportScreen(),
-        ModuleScreen(),
-        AchievementsScreen(),
-        GroupScreen(),
-      ];
-  List<PersistentBottomNavBarItem> _navBarsItems(
+    const SettingScreen(),
+    const ReportScreen(),
+    ModuleScreen(),
+    const AchievementsScreen(),
+     GroupScreen(),
+  ];
+
+  List<BottomNavigationBarItem> _navBarsItems(
       CustomNavbarController navController, BuildContext context) {
     return ['Settings', 'Reports', 'Home', 'Achievements', 'Chat']
-        .map((label) => _buildPersistentNavItem(label, navController, context))
+        .map((label) => _buildNavItem(label, navController, context))
         .toList();
   }
-PersistentBottomNavBarItem _buildPersistentNavItem(String labelKey,
-      CustomNavbarController navController, BuildContext context) {
-    return PersistentBottomNavBarItem(
+
+  BottomNavigationBarItem _buildNavItem(
+      String label, CustomNavbarController navController, BuildContext context) {
+    return BottomNavigationBarItem(
       icon: Obx(() {
         return Padding(
-          padding: EdgeInsets.only(bottom: 10), // ✅ Reduce bottom spacing
+          padding: const EdgeInsets.only(bottom: 2), // Reduced bottom spacing
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (labelKey == 'Settings' &&
-                  navController.userImage.value.isNotEmpty)
+              if (label == 'Settings' && navController.userImage.value.isNotEmpty)
                 CircleAvatar(
                   radius: 14,
                   backgroundImage: AssetImage(navController.userImage.value),
                 )
               else
                 SvgPicture.asset(
-                  navController.currentIndex.value == _getTabIndex(labelKey)
-                      ? _getSelectedIconPath(labelKey)
-                      : _getIconPath(labelKey),
+                  navController.currentIndex.value == _getTabIndex(label)
+                      ? _getSelectedIconPath(label)
+                      : _getIconPath(label),
+                  width: 24,
+                  height: 24,
                 ),
-              SizedBox(height: 2), // ✅ Reduce space between icon and text
-              Text(
-                labelKey,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11, // ✅ Keep font size 12
-                      letterSpacing: -0.2, // ✅ Reduce spacing to fit better
-                      color: ColorSys.colorBlue1000,
-                      fontWeight: FontWeight.w500,
-                    ),
-              ),
             ],
           ),
         );
       }),
-      activeColorPrimary: ColorSys.primary,
-      inactiveColorPrimary: Colors.grey,
+      label: label,
     );
   }
 
