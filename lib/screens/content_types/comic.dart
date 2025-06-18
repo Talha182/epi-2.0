@@ -1,4 +1,4 @@
-// ignore_for_file: library_private_types_in_public_api, avoid_print
+import 'dart:async';
 
 import 'package:epi/controllers/bookmark_controller.dart';
 import 'package:epi/widgets/customAppBar.dart';
@@ -6,8 +6,8 @@ import 'package:get/get.dart';
 import 'package:epi/utils/ColorsSys.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zoom_widget/zoom_widget.dart';
 import '../../models/content_model.dart';
-import '../../widgets/custom_zoom.dart';
 import '../contents/content_controller.dart';
 
 class ComicScreen extends StatefulWidget {
@@ -27,6 +27,7 @@ class ComicScreen extends StatefulWidget {
   @override
   _ComicScreenState createState() => _ComicScreenState();
 }
+
 class _ComicScreenState extends State<ComicScreen> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _progressNotifier = ValueNotifier(0.0);
@@ -34,6 +35,8 @@ class _ComicScreenState extends State<ComicScreen> {
   final ContentController _contentController = Get.find<ContentController>();
   final BookmarkController _bookmarkController = Get.find<BookmarkController>();
   final box = GetStorage();
+  double _currentScale = 1.0; // Track current zoom scale
+
   @override
   void initState() {
     super.initState();
@@ -55,9 +58,29 @@ class _ComicScreenState extends State<ComicScreen> {
     var existingProgress = await _contentController.dbService.userProgressDao
         .getUserContentProgress(userId!, widget.contentId);
     if (existingProgress == null || progress > existingProgress.progress) {
-      await _contentController.updateContentProgress(widget.contentId, progress);
+      await _contentController.updateContentProgress(
+          widget.contentId, progress);
     }
     Get.back();
+  }
+
+  Future<Size> _getImageSize(String imageUrl) async {
+    final completer = Completer<Size>();
+    final image = AssetImage(imageUrl);
+    image.resolve(const ImageConfiguration()).addListener(
+      ImageStreamListener(
+            (ImageInfo info, bool _) {
+          completer.complete(Size(
+            info.image.width.toDouble(),
+            info.image.height.toDouble(),
+          ));
+        },
+        onError: (exception, stackTrace) {
+          completer.completeError(exception, stackTrace);
+        },
+      ),
+    );
+    return completer.future;
   }
 
   @override
@@ -88,27 +111,85 @@ class _ComicScreenState extends State<ComicScreen> {
       ),
       body: Stack(
         children: [
-          GestureDetector(
-            onScaleStart: (_) {
-              setState(() => _allowParentScroll = false);
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final imageWidth = constraints.maxWidth;
+              return SingleChildScrollView(
+                controller: _scrollController,
+                physics: _allowParentScroll
+                    ? const AlwaysScrollableScrollPhysics()
+                    : const NeverScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                    minWidth: constraints.maxWidth,
+                  ),
+                  child: Column(
+                    children: widget.images.map((imageUrl) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: FutureBuilder<Size>(
+                          future: _getImageSize(imageUrl),
+                          builder: (context, snapshot) {
+                            if (snapshot.hasError) {
+                              return const SizedBox(
+                                height: 200,
+                                child: Center(child: Text('Error loading image dimensions')),
+                              );
+                            }
+                            if (!snapshot.hasData) {
+                              return const SizedBox(
+                                height: 200,
+                                child: Center(child: CircularProgressIndicator()),
+                              );
+                            }
+                            final imageSize = snapshot.data!;
+                            final aspectRatio = imageSize.width / imageSize.height;
+                            final imageHeight = imageWidth / aspectRatio;
+                            return SizedBox(
+                              width: imageWidth,
+                              height: imageHeight,
+                              child: GestureDetector(
+                                onScaleStart: (_) {
+                                  setState(() => _allowParentScroll = false);
+                                },
+                                onScaleUpdate: (details) {
+                                  setState(() {
+                                    _currentScale = details.scale;
+                                    _allowParentScroll = details.scale <= 1.0 &&
+                                        details.focalPointDelta == Offset.zero;
+                                  });
+                                },
+                                onScaleEnd: (_) {
+                                  setState(() => _allowParentScroll = _currentScale <= 1.0);
+                                },
+                                child: Zoom(
+                                  maxScale: 3.0,
+                                  initScale: 1.0,
+                                  // doubleTapScaleChange: 1.1,
+                                  centerOnScale: true,
+                                  maxZoomWidth: imageWidth,
+                                  maxZoomHeight: imageHeight,
+                                  enableScroll: false,
+                                  child: Image.asset(
+                                    imageUrl,
+                                    fit: BoxFit.contain,
+                                    width: imageWidth,
+                                    height: imageHeight,
+                                    errorBuilder: (context, error, stackTrace) =>
+                                    const Center(child: Text('Error loading image')),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              );
             },
-            onScaleEnd: (_) {
-              setState(() => _allowParentScroll = true);
-            },
-            child: SingleChildScrollView(
-              controller: _scrollController,
-              physics: _allowParentScroll
-                  ? const BouncingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              child: Column(
-                children: widget.images.map((imageUrl) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: ZoomableImage(imagePath: imageUrl),
-                  );
-                }).toList(),
-              ),
-            ),
           ),
           Positioned(
             top: 0,

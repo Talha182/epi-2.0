@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:photo_view/photo_view.dart';
 import '../../../models/content_model.dart';
 import '../../../widgets/custom_zoom.dart';
 import '../contents/content_controller.dart';
@@ -118,11 +119,47 @@ class _PresentationScreenState extends State<PresentationScreen> {
           : Stack(
         children: [
           PageView.builder(
+            physics: NeverScrollableScrollPhysics(),
             controller: _pageController,
             scrollDirection: Axis.horizontal,
             itemCount: widget.images.length,
             itemBuilder: (context, index) {
-              return ZoomableImage(imagePath: widget.images[index]);
+              return PhotoView(
+                imageProvider: AssetImage(widget.images[index]),
+                minScale: PhotoViewComputedScale.contained * 0.5,
+                maxScale: PhotoViewComputedScale.covered * 2.0,
+                initialScale: PhotoViewComputedScale.contained,
+                backgroundDecoration: const BoxDecoration(
+                  color: Colors.white,
+                ),
+                loadingBuilder: (context, event) => Center(
+                  child: CircularProgressIndicator(
+                    color: ColorSys.primary,
+                    value: event == null ? 0 : event.cumulativeBytesLoaded / event.expectedTotalBytes!,
+                  ),
+                ),
+                errorBuilder: (context, error, stackTrace) => Container(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: 64,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Failed to load image',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
             },
           ),
           Positioned(

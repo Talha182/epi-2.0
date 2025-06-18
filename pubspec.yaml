@@ -41,6 +41,7 @@ dependencies:
   dropdown_button2: ^2.3.9
   flutter_animate: 4.5.2
   audioplayers: ^6.4.0
+  zoom_widget: ^2.0.1
 
 dev_dependencies:
   flutter_test:
