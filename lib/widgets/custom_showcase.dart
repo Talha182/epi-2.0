@@ -47,12 +47,12 @@ class CustomShowcase extends StatelessWidget {
     final containerHeight = textHeight + buttonHeight + padding;
     final containerWidth = textPainter.size.width + padding;
     final RenderBox? renderBox =
-        showcaseKey.currentContext?.findRenderObject() as RenderBox?;
+    showcaseKey.currentContext?.findRenderObject() as RenderBox?;
     final Offset targetPosition =
         renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
 
     final offsetY = showAbove ? targetPosition.dy - containerHeight - 30 : 0.0;
-    // Determine which image to show
+
     String getImagePath() {
       switch (imageIndex) {
         case 1:
@@ -72,7 +72,7 @@ class CustomShowcase extends StatelessWidget {
         case 8:
           return "assets/images/show8.png";
         default:
-          return "assets/images/character_1.png"; // Default image
+          return "assets/images/character_1.png";
       }
     }
 
@@ -98,7 +98,6 @@ class CustomShowcase extends StatelessWidget {
                 child: Image.asset(
                   width: 80,
                   height: 80,
-
                   getImagePath(),
                 ),
               ),
@@ -173,13 +172,13 @@ class CustomShowcase extends StatelessWidget {
           ),
         ),
       ),
-      overlayColor: Colors.black45,
-      overlayOpacity: 0.75,
+      overlayColor: Colors.black,
+      overlayOpacity: 0.85, // Increased opacity for better visibility
       targetShapeBorder: isRound
-          ? CircleBorder() // Ensure perfect circular shape
+          ? const CircleBorder()
           : RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius!),
-            ),
+        borderRadius: BorderRadius.circular(borderRadius!),
+      ),
       height: containerHeight,
       width: containerWidth,
       child: child,

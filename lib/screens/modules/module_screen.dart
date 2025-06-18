@@ -20,6 +20,7 @@
   import 'module_controller.dart';
   import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
+  final GlobalKey navbarKey = GlobalKey();
   final ContentController contentController = Get.put(ContentController());
 
   class ModuleScreen extends StatelessWidget {
@@ -37,7 +38,7 @@
       // if (isFirstVisit) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Future.delayed(const Duration(seconds: 2), () {
-            ShowCaseWidget.of(context).startShowCase([moduleCardKey]);
+            ShowCaseWidget.of(context).startShowCase([moduleCardKey, navbarKey]);
           });
         });
         box.write('isFirstVisitModuleScreen', false);

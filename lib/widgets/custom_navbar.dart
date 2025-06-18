@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import '../screens/modules/module_screen.dart';
 import '../utils/ColorsSys.dart';
 import 'custom_navbar_controller.dart';
+import 'custom_showcase.dart';
 
 class CustomNavbar extends StatelessWidget {
   const CustomNavbar({super.key});
@@ -17,32 +18,47 @@ class CustomNavbar extends StatelessWidget {
     final navController = Get.find<CustomNavbarController>();
     return Scaffold(
       body: Obx(() => _buildScreens()[navController.currentIndex.value]),
-      bottomNavigationBar: Obx(() => BottomNavigationBar(
-        currentIndex: navController.currentIndex.value,
-        onTap: (index) {
-          navController.currentIndex.value = index;
-        },
-        items: _navBarsItems(navController, context),
-        selectedItemColor: ColorSys.primary,
-        unselectedItemColor: Colors.grey,
-        showSelectedLabels: true,
-        showUnselectedLabels: true,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        elevation: 8,
-        selectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 11,
-          letterSpacing: -0.2,
-          color: ColorSys.colorBlue1000,
-          fontWeight: FontWeight.w500,
-        ),
-        unselectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 11,
-          letterSpacing: -0.2,
-          color: Colors.grey,
-          fontWeight: FontWeight.w500,
-        ),
-      )),
+      bottomNavigationBar: Obx(() {
+        final bottomNavBar = BottomNavigationBar(
+          currentIndex: navController.currentIndex.value,
+          onTap: (index) {
+            navController.currentIndex.value = index;
+          },
+          items: _navBarsItems(navController, context),
+          selectedItemColor: ColorSys.primary,
+          unselectedItemColor: Colors.grey,
+          showSelectedLabels: true,
+          showUnselectedLabels: true,
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: Colors.white,
+          elevation: 0,
+          selectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            letterSpacing: -0.2,
+            color: ColorSys.colorBlue1000,
+            fontWeight: FontWeight.w500,
+          ),
+          unselectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            letterSpacing: -0.2,
+            color: Colors.grey,
+            fontWeight: FontWeight.w500,
+          ),
+        );
+
+        return navbarKey != null
+            ? CustomShowcase(
+          showcaseKey: navbarKey,
+          description: "Navigate through the app using the bottom bar!",
+          imageIndex: 2, // Different image for navbar showcase
+          isFinished: true, // Last showcase in sequence
+          child: bottomNavBar,
+          borderRadius: 0, // No border radius for navbar
+          overlayPadding: const EdgeInsets.all(8),
+          showAbove: true, // Show showcase above navbar
+        )
+            : bottomNavBar;
+      }),
     );
   }
 
@@ -66,7 +82,7 @@ class CustomNavbar extends StatelessWidget {
     return BottomNavigationBarItem(
       icon: Obx(() {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 2), // Reduced bottom spacing
+          padding: const EdgeInsets.only(bottom: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
