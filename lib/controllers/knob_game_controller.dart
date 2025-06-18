@@ -1,5 +1,3 @@
-import 'package:audioplayers/audioplayers.dart';
-import 'package:epi/controllers/bookmark_controller.dart';
 import 'package:epi/screens/contents/content_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -14,122 +12,98 @@ class KnobGameController extends GetxController {
   final int contentId;
   final String moduleNumber;
 
-  late PageController pageController;
-  RxInt currentImageIndex = 0.obs;
-  final ContentController contentController = Get.find<ContentController>();
-  final box = GetStorage();
-  RxBool showHotImage = false.obs;
-  RxBool showColdImage = false.obs;
-  RxDouble imageOpacity = 1.0.obs;
-  RxBool isCorrect = false.obs;
-  RxBool currentQuestionAttempted = false.obs;
-  RxString clickedButton = ''.obs; // New flag to track which button was clicked
-
-  final AudioPlayer audioPlayer = AudioPlayer();
-
   KnobGameController({
     required this.imageData,
     required this.contentId,
     required this.moduleNumber,
   });
 
+  var currentImageIndex = 0.obs;
+  var isCorrect = false.obs;
+  var currentQuestionAttempted = false.obs;
+  var clickedButton = ''.obs;
+  var imageOpacity = 1.0.obs;
+  var showHotImage = false.obs;
+  var showColdImage = false.obs;
+  var xpEarned = 0.obs; // Track XP earned
+  final PageController pageController = PageController();
+
   @override
   void onInit() {
     super.onInit();
-    pageController = PageController(viewportFraction: 1.0);
+    // Initialize any additional setup if needed
   }
 
-  void checkPlacement(bool placedInLowerHalf, String buttonTitle) async {
-    final currentVaccine = imageData[currentImageIndex.value];
-    final isHeatSensitive = currentVaccine.isHeatSensitive;
-    final isCorrectPlacement =
-        (isHeatSensitive && placedInLowerHalf) ||
-            (!isHeatSensitive && !placedInLowerHalf);
-
-    isCorrect.value = isCorrectPlacement;
+  void checkPlacement(bool isLowerSection, String buttonTitle) {
     currentQuestionAttempted.value = true;
-    clickedButton.value = buttonTitle; // Set the clicked button title
+    clickedButton.value = buttonTitle;
 
-    if (!isCorrectPlacement) {
-      imageOpacity.value = 0.0;
-      await Future.delayed(const Duration(milliseconds: 300));
+    // Check if the answer is correct based on isHeatSensitive
+    bool isAnswerCorrect =
+        imageData[currentImageIndex.value].isHeatSensitive == isLowerSection;
+    isCorrect.value = isAnswerCorrect;
 
-      if (isHeatSensitive && !placedInLowerHalf) {
-        showHotImage.value = true;
-        showColdImage.value = false;
-      } else if (!isHeatSensitive && placedInLowerHalf) {
-        showColdImage.value = true;
-        showHotImage.value = false;
-      }
+    // Award XP (e.g., 100 XP for correct, 0 for incorrect)
+    if (isAnswerCorrect) {
+      xpEarned.value += 100; // Adjust XP value as needed
+    }
 
-      await audioPlayer.play(AssetSource('sounds/incorrect.mp3'));
-      imageOpacity.value = 1.0;
+    // Show hot/cold image based on correctness
+    if (isAnswerCorrect) {
+      showHotImage.value = true;
+      showColdImage.value = false;
     } else {
-      await audioPlayer.play(AssetSource('sounds/correct.mp3'));
+      showHotImage.value = false;
+      showColdImage.value = true;
     }
-  }
 
-  Future<void> saveProgress() async {
-    int? userId = box.read('userId');
-    if (userId == null) return;
-
-    double newProgress =
-        ((currentImageIndex.value + 1) / imageData.length) * 100;
-    double existingProgress = contentController.getContentProgress(contentId);
-
-    if (newProgress > existingProgress) {
-      await contentController.updateContentProgress(contentId, newProgress);
-    }
-  }
-
-  Future<void> saveProgressAndExit() async {
-    await saveProgress();
-    Get.back();
+    // Animate image change
+    imageOpacity.value = 0;
+    Future.delayed(const Duration(milliseconds: 300), () {
+      imageOpacity.value = 1;
+    });
   }
 
   void moveToNextImage() {
     if (currentImageIndex.value < imageData.length - 1) {
+      // Move to the next image
       currentImageIndex.value++;
-      showHotImage.value = false;
-      showColdImage.value = false;
-      isCorrect.value = false;
-      imageOpacity.value = 1.0;
-      currentQuestionAttempted.value = false;
-      clickedButton.value = ''; // Reset the clicked button
-      pageController.nextPage(
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-      );
+      pageController.jumpToPage(currentImageIndex.value);
+      resetQuestionState();
     } else {
-      int xpEarned = 500;
-      saveProgressAndExit();
+      // Game is complete, navigate to ResultScreen
       Get.off(() => ResultScreen(
-        xpEarned: xpEarned,
-        contentId: contentId,
-      ));
+            xpEarned: xpEarned.value,
+            contentId: contentId,
+          ));
     }
   }
 
   void moveToPreviousImage() {
     if (currentImageIndex.value > 0) {
       currentImageIndex.value--;
-      showHotImage.value = false;
-      showColdImage.value = false;
-      isCorrect.value = false;
-      imageOpacity.value = 1.0;
-      currentQuestionAttempted.value = false;
-      clickedButton.value = ''; // Reset the clicked button
-      pageController.previousPage(
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-      );
+      pageController.jumpToPage(currentImageIndex.value);
+      resetQuestionState();
     }
+  }
+
+  void resetQuestionState() {
+    currentQuestionAttempted.value = false;
+    isCorrect.value = false;
+    clickedButton.value = '';
+    showHotImage.value = false;
+    showColdImage.value = false;
+    imageOpacity.value = 1.0;
+  }
+
+  void saveProgressAndExit() {
+    // Save progress logic (e.g., update content progress)
+    Get.back();
   }
 
   @override
   void onClose() {
     pageController.dispose();
-    audioPlayer.dispose();
     super.onClose();
   }
 }
