@@ -47,7 +47,7 @@ class CustomShowcase extends StatelessWidget {
     final containerHeight = textHeight + buttonHeight + padding;
     final containerWidth = textPainter.size.width + padding;
     final RenderBox? renderBox =
-    showcaseKey.currentContext?.findRenderObject() as RenderBox?;
+        showcaseKey.currentContext?.findRenderObject() as RenderBox?;
     final Offset targetPosition =
         renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
 
@@ -177,8 +177,8 @@ class CustomShowcase extends StatelessWidget {
       targetShapeBorder: isRound
           ? const CircleBorder()
           : RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius!),
-      ),
+              borderRadius: BorderRadius.circular(borderRadius!),
+            ),
       height: containerHeight,
       width: containerWidth,
       child: child,

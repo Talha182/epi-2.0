@@ -33,42 +33,42 @@ class CustomNavbar extends StatelessWidget {
           backgroundColor: Colors.white,
           elevation: 0,
           selectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            letterSpacing: -0.2,
-            color: ColorSys.colorBlue1000,
-            fontWeight: FontWeight.w500,
-          ),
+                fontSize: 11,
+                letterSpacing: -0.2,
+                color: ColorSys.colorBlue1000,
+                fontWeight: FontWeight.w500,
+              ),
           unselectedLabelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            letterSpacing: -0.2,
-            color: Colors.grey,
-            fontWeight: FontWeight.w500,
-          ),
+                fontSize: 11,
+                letterSpacing: -0.2,
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
         );
 
         return navbarKey != null
             ? CustomShowcase(
-          showcaseKey: navbarKey,
-          description: "Navigate through the app using the bottom bar!",
-          imageIndex: 2, // Different image for navbar showcase
-          isFinished: true, // Last showcase in sequence
-          child: bottomNavBar,
-          borderRadius: 0, // No border radius for navbar
-          overlayPadding: const EdgeInsets.all(8),
-          showAbove: true, // Show showcase above navbar
-        )
+                showcaseKey: navbarKey,
+                description: "Navigate through the app using the bottom bar!",
+                imageIndex: 2, // Different image for navbar showcase
+                isFinished: true, // Last showcase in sequence
+                child: bottomNavBar,
+                borderRadius: 0, // No border radius for navbar
+                overlayPadding: const EdgeInsets.all(8),
+                showAbove: true, // Show showcase above navbar
+              )
             : bottomNavBar;
       }),
     );
   }
 
   List<Widget> _buildScreens() => [
-    const SettingScreen(),
-    const ReportScreen(),
-    ModuleScreen(),
-    const AchievementsScreen(),
-     GroupScreen(),
-  ];
+        const SettingScreen(),
+        const ReportScreen(),
+        ModuleScreen(),
+        const AchievementsScreen(),
+        GroupScreen(),
+      ];
 
   List<BottomNavigationBarItem> _navBarsItems(
       CustomNavbarController navController, BuildContext context) {
@@ -77,8 +77,8 @@ class CustomNavbar extends StatelessWidget {
         .toList();
   }
 
-  BottomNavigationBarItem _buildNavItem(
-      String label, CustomNavbarController navController, BuildContext context) {
+  BottomNavigationBarItem _buildNavItem(String label,
+      CustomNavbarController navController, BuildContext context) {
     return BottomNavigationBarItem(
       icon: Obx(() {
         return Padding(
@@ -86,7 +86,8 @@ class CustomNavbar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (label == 'Settings' && navController.userImage.value.isNotEmpty)
+              if (label == 'Settings' &&
+                  navController.userImage.value.isNotEmpty)
                 CircleAvatar(
                   radius: 14,
                   backgroundImage: AssetImage(navController.userImage.value),

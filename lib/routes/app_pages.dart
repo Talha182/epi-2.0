@@ -40,7 +40,6 @@ class AppPages {
     ),
     GetPage(name: AppRoutes.MITHUCHARACTER, page: () => MithuCharacter()),
     GetPage(name: AppRoutes.WELCOMECHARACTER, page: () => WelcomeCharacter()),
-
     GetPage(
       name: AppRoutes.FORGOTPASSWORD,
       page: () => ForgotScreen(),
@@ -58,12 +57,10 @@ class AppPages {
       page: () => CustomNavbar(),
       binding: NavbarBinding(),
     ),
-
     GetPage(
       name: AppRoutes.MODULE,
       page: () => ModuleScreen(),
     ),
-
     GetPage(
       name: AppRoutes.SETTINGS,
       page: () => SettingScreen(),

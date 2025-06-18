@@ -40,44 +40,44 @@ class MyCustomButton extends StatelessWidget {
         width: screenWidth,
         child: isOutlined
             ? OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            side: BorderSide(
-              color: borderColor ?? ColorSys.primary,
-              width: borderWidth ?? 2,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius ?? 12),
-            ),
-            padding: padding ??
-                EdgeInsets.symmetric(vertical: screenHeight * 0.018),
-          ),
-          onPressed: onPressed,
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: textColor ?? ColorSys.primary,
-              fontSize: fontSize,
-            ),
-          ),
-        )
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(
+                    color: borderColor ?? ColorSys.primary,
+                    width: borderWidth ?? 2,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(borderRadius ?? 12),
+                  ),
+                  padding: padding ??
+                      EdgeInsets.symmetric(vertical: screenHeight * 0.018),
+                ),
+                onPressed: onPressed,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: textColor ?? ColorSys.primary,
+                        fontSize: fontSize,
+                      ),
+                ),
+              )
             : ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: backgroundColor ?? ColorSys.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius ?? 12),
-            ),
-            padding: padding ??
-                EdgeInsets.symmetric(vertical: screenHeight * 0.018),
-          ),
-          onPressed: onPressed,
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: textColor ?? Colors.white,
-              fontSize: fontSize,
-            ),
-          ),
-        ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: backgroundColor ?? ColorSys.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(borderRadius ?? 12),
+                  ),
+                  padding: padding ??
+                      EdgeInsets.symmetric(vertical: screenHeight * 0.018),
+                ),
+                onPressed: onPressed,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: textColor ?? Colors.white,
+                        fontSize: fontSize,
+                      ),
+                ),
+              ),
       ),
     );
   }

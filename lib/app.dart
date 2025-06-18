@@ -11,15 +11,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ShowCaseWidget(
-      builder: (context){
-       return GetMaterialApp(
+      builder: (context) {
+        return GetMaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           initialRoute: AppRoutes.SPLASH,
           getPages: AppPages.pages,
         );
       },
-
     );
   }
 }

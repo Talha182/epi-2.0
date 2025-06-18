@@ -38,9 +38,9 @@ class ProfileScreen extends StatelessWidget {
           children: [
             // Profile Picture
             CircleAvatar(
-              radius: screenWidth * 0.15, 
+              radius: screenWidth * 0.15,
               backgroundColor: Colors.grey.shade200,
-              backgroundImage: AssetImage(imageUrl), 
+              backgroundImage: AssetImage(imageUrl),
             ),
             SizedBox(height: screenHeight * 0.015),
 
@@ -49,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
               style: appTheme.titleLarge?.copyWith(
                 color: ColorSys.primary,
                 fontWeight: FontWeight.bold,
-                fontSize: screenWidth * 0.06, 
+                fontSize: screenWidth * 0.06,
               ),
             ),
             SizedBox(
