@@ -88,7 +88,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _showSnackbar(
       title: "Success",
       message: "Profile Updated Successfully!",
-      backgroundColor: Color(0xff4AFE5F),
+      backgroundColor: const Color(0xff4AFE5F),
     );
   }
 
@@ -102,14 +102,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       snackPosition: SnackPosition.TOP,
       backgroundColor: backgroundColor,
       colorText: Colors.white,
-      duration: Duration(seconds: 2),
-      margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       borderRadius: 8,
       snackStyle: SnackStyle.FLOATING,
       messageText: Text(
         message,
         style: Get.textTheme.bodySmall?.copyWith(
-          fontSize: 12, // Smaller font size
+          fontSize: 12,
           fontWeight: FontWeight.w400,
           color: Colors.white,
         ),
@@ -117,7 +117,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       titleText: Text(
         title,
         style: Get.textTheme.bodySmall?.copyWith(
-          fontSize: 13, // Slightly larger title
+          fontSize: 13,
           fontWeight: FontWeight.bold,
           color: Colors.white,
         ),
@@ -200,6 +200,123 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+  void _showManageAccountDialog() {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SizedBox(),
+                  Text(
+                    "Manage Your Account",
+                    style: Get.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: ColorSys.primary,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Get.back(),
+                    child: Icon(Icons.close, color: ColorSys.primary),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(
+                "Log out to return later or delete your account permanently. Deletion is irreversible.",
+                style: Get.textTheme.bodySmall?.copyWith(
+                  color: ColorSys.primary,
+                ),
+                textAlign: TextAlign.center, // Added to center-align the text
+              ),
+              const SizedBox(height: 20),
+              MyCustomButton(
+                title: "Delete your account",
+                onPressed: () {
+                  Get.back(); // Close the first dialog
+                  _showDeleteConfirmationDialog();
+                },
+                isOutlined: true, // Use outlined style
+                borderColor: Color(0xffEB7867), // Red outline border
+                backgroundColor: Colors.transparent, // Transparent background
+                textColor: Color(0xffEB7867), // White text
+              ),
+              const SizedBox(height: 10),
+              MyCustomButton(
+                title: "Log out",
+                backgroundColor: ColorSys.colorBlue1000,
+                textColor: Colors.white,
+                onPressed: () {
+                  // Add logout logic here
+                  Get.back();
+                  _showSnackbar(
+                    title: "Logged Out",
+                    message: "You have been logged out successfully!",
+                    backgroundColor: Colors.grey,
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteConfirmationDialog() {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "Are you sure you want to delete this account?",
+                style: Get.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: ColorSys.primary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              MyCustomButton(
+                title: "Yes",
+                backgroundColor: Colors.transparent,
+                textColor: ColorSys.primary,
+                onPressed: () => Get.back(),
+                isOutlined: true,
+                borderColor: ColorSys.primary,
+              ),
+              const SizedBox(height: 10),
+              MyCustomButton(
+                title: "No",
+                backgroundColor: ColorSys.colorBlue1000,
+                textColor: Colors.white,
+                onPressed: () {
+                  // Add delete account logic here
+                  Get.back();
+                  _showSnackbar(
+                    title: "Account Deleted",
+                    message: "Your account has been deleted permanently!",
+                    backgroundColor: const Color(0xFFFF6B6B),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -207,11 +324,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         showBackButton: true,
         title: "Account",
         showThreeDots: true,
+        onThreeDotsPressed: _showManageAccountDialog,
       ),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : Padding(
-              padding: EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(20.0),
               child: SingleChildScrollView(
                 child: AnimationLimiter(
                   child: Column(
@@ -225,7 +343,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                       ),
                       children: [
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
                         Stack(
                           alignment: Alignment.bottomRight,
                           children: [
@@ -238,8 +356,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               child: GestureDetector(
                                 onTap: _showAvatarSelectionDialog,
                                 child: Container(
-                                  padding: EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: const BoxDecoration(
                                     color: Colors.white,
                                     shape: BoxShape.circle,
                                   ),
@@ -250,21 +368,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
                         CustomTextField(
                           hintText: "",
                           label: "Name",
                           controller: nameController,
                           isPassword: false,
                         ),
-
                         CustomTextField(
                           hintText: "",
                           label: "Password",
                           controller: passwordController,
                           isPassword: true,
                         ),
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
                         MyCustomButton(
                           title: "Save Changes",
                           onPressed: _updateProfile,
