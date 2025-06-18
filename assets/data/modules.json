@@ -9,7 +9,7 @@
     "assessments": 1,
     "preTest": {
       "id": 101,
-      "title": "Assessments",
+      "title": "Pre-test",
       "description": "Test your knowledge about the vaccine-preventable diseases before starting Module 1.",
       "questions": [
         {
@@ -1297,7 +1297,7 @@
     "assessments": 1,
     "preTest": {
       "id": 2901,
-      "title": "Assessments",
+      "title": "Pre-test",
       "description": "Evaluate your understanding of vaccine-preventable diseases before Module 2.",
       "questions": [
         {
@@ -2280,7 +2280,7 @@
             "data": {
               "spotImages": [
                 {
-                  "imageUrl": "assets/spot2mod2/1.png",
+                  "imageUrl": "assets/spot2Mod2/1.png",
                   "positions": [
 
                     {
@@ -2312,7 +2312,7 @@
 
                   ]
                 },   {
-                  "imageUrl": "assets/spot2mod2/2.png",
+                  "imageUrl": "assets/spot2Mod2/2.png",
                   "positions": [
                     {
                       "x": 950.0,
@@ -2332,7 +2332,7 @@
                     }
                   ]
                 },   {
-                  "imageUrl": "assets/spot2mod2/3.png",
+                  "imageUrl": "assets/spot2Mod2/3.png",
                   "positions": [
                     {
                       "x": 820.0,
@@ -2357,7 +2357,7 @@
                     }
                   ]
                 },   {
-                  "imageUrl": "assets/spot2mod2/4.png",
+                  "imageUrl": "assets/spot2Mod2/4.png",
                   "positions": [
 
                     {
@@ -2440,7 +2440,7 @@
     "videoUrl": "",
     "preTest": {
       "id": 6101,
-      "title": "Assessments",
+      "title": "Pre-test",
       "description": "Evaluate your understanding of vaccine-preventable diseases after Module 2.",
       "questions": [
         {
@@ -3264,7 +3264,7 @@
     "videoUrl": "",
     "preTest": {
       "id": 8201,
-      "title": "Assessments",
+      "title": "Pre-test",
       "description": "Evaluate your understanding of vaccine-preventable diseases after Module 2.",
       "questions": [
         {
@@ -3927,7 +3927,7 @@
     "videoUrl": "",
     "preTest": {
       "id": 10301,
-      "title": "Assessments",
+      "title": "Pre-test",
       "description": "Evaluate your understanding of vaccine-preventable diseases after Module 2.",
       "questions": [
         {
