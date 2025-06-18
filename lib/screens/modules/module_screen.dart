@@ -35,14 +35,14 @@
       String userName = box.read('userName') ?? "User";
       Get.put(BookmarkController());
       bool isFirstVisit = box.read('isFirstVisitModuleScreen') ?? true;
-      // if (isFirstVisit) {
+      if (isFirstVisit) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Future.delayed(const Duration(seconds: 2), () {
             ShowCaseWidget.of(context).startShowCase([moduleCardKey, navbarKey]);
           });
         });
         box.write('isFirstVisitModuleScreen', false);
-      // }
+      }
       final appTheme = Theme.of(context).textTheme;
 
       return Scaffold(
