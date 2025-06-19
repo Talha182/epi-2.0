@@ -59,6 +59,8 @@ flutter:
     - assets/comicMod1/
     - assets/flashMod1/
     - assets/flashMod2/
+    - assets/flashMod3/
+    - assets/flashMod4/
     - assets/spot1Mod1/
     - assets/spot2Mod1/
     - assets/spotMod2/
@@ -67,9 +69,8 @@ flutter:
     - assets/chainGame/
     - assets/comicMod2/
     - assets/arrangementGame/
-    - assets/videos/welcome.mp4
-    - assets/videos/1video.mp4
-    - assets/videos/2video.mp4
+#    - assets/videos/1video.mp4
+#    - assets/videos/2video.mp4
     - assets/sounds/correct.mp3
     - assets/sounds/incorrect.mp3
     - assets/presentationMod1/

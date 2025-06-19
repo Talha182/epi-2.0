@@ -3247,10 +3247,32 @@
                 }
               ]
             }
+          },
+          {
+            "id": 8101,
+            "title": "Vaccination Safety Protocols",
+            "description": "Welcome to Module 1",
+            "type": "flashcards",
+            "progress": 0.0,
+            "data": {
+              "images": [
+                "assets/flashMod3/flash-mod1f.png",
+                "assets/flashMod3/flash-mod1b.png",
+                "assets/flashMod3/flash-mod2f.png",
+                "assets/flashMod3/flash-mod2b.png",
+                "assets/flashMod3/flash-mod3f.png",
+                "assets/flashMod3/flash-mod3b.png",
+                "assets/flashMod3/flash-mod4f.png",
+                "assets/flashMod3/flash-mod4b.png",
+                "assets/flashMod3/flash-mod5f.png",
+                "assets/flashMod3/flash-mod5b.png",
+                "assets/flashMod3/flash-mod6f.png",
+                "assets/flashMod3/flash-mod6b.png",
+                "assets/flashMod3/flash-mod7f.png",
+                "assets/flashMod3/flash-mod7b.png"
+              ]
+            }
           }
-
-
-
         ]
       }
     ]
@@ -3901,13 +3923,16 @@
             "progress": 0.0,
             "data": {
               "images": [
-                "assets/comicMod4/Mod 4 (comic 1)-01.png",
-                "assets/comicMod4/Mod 4 (comic 1)-02.png",
-                "assets/comicMod4/Mod 4 (comic 1)-03.png",
-                "assets/comicMod4/Mod 4 (comic 1)-04.png",
-                "assets/comicMod4/Mod 4 (comic 1)-05.png",
-                "assets/comicMod4/Mod 4 (comic 1)-06.png",
-                "assets/comicMod4/Mod 4 (comic 1)-07.png"
+                "assets/flashMod4/flash-mod1f.png",
+                "assets/flashMod4/flash-mod1b.png",
+                "assets/flashMod4/flash-mod2f.png",
+                "assets/flashMod4/flash-mod2b.png",
+                "assets/flashMod4/flash-mod3f.png",
+                "assets/flashMod4/flash-mod3b.png",
+                "assets/flashMod4/flash-mod4f.png",
+                "assets/flashMod4/flash-mod4b.png",
+                "assets/flashMod4/flash-mod5f.png",
+                "assets/flashMod4/flash-mod5b.png"
               ]
             }
           }
