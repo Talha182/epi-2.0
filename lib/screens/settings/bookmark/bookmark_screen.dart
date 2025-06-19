@@ -9,6 +9,7 @@ import 'package:epi/screens/content_types/interactive_video.dart';
 import 'package:epi/screens/content_types/knog_game.dart';
 import 'package:epi/screens/content_types/drag_drop_grid_screen.dart';
 import 'package:epi/screens/content_types/map_game.dart';
+import 'package:epi/screens/content_types/presentation_screen.dart';
 import 'package:epi/utils/ColorsSys.dart';
 import 'package:epi/widgets/customAppBar.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,8 @@ class BookmarkScreen extends StatelessWidget {
   String getContentIcon(String type) {
     switch (type) {
       case 'comic':
+        return 'assets/images/video.svg';
+      case 'presentation':
         return 'assets/images/video.svg';
       case 'flashcards':
         return 'assets/images/flash.svg';
@@ -57,6 +60,14 @@ class BookmarkScreen extends StatelessWidget {
     switch (type) {
       case 'comic':
         Get.to(() => ComicScreen(
+          title: title,
+          images: data.images ?? [],
+          contentId: contentId,
+          moduleNumber: moduleNumber,
+        ));
+        break;
+      case 'presentation':
+        Get.to(() => PresentationScreen(
           title: title,
           images: data.images ?? [],
           contentId: contentId,
