@@ -146,7 +146,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
                     Padding(
                       padding: EdgeInsets.only(top: screenHeight * 0.01),
                       child: MyCustomButton(
-                        title: "سمجھ گیا",
+                        title: "Continue",
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
@@ -387,216 +387,218 @@ class _ColdChainGameState extends State<ColdChainGame> {
           );
         },
       ),
-      body: Column(
-        children: [
-          SizedBox(
-            height: containerHeight,
-            child: Stack(
-              children: [
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: ColorSys.primaryLight,
-                      borderRadius: const BorderRadius.only(
-                        topRight: Radius.circular(12),
-                        topLeft: Radius.circular(12),
-                      ),
-                    ),
-                    height: containerHeight * 0.5,
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: _prevPage,
-                      child: Container(
-                        margin: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-                        padding: EdgeInsets.all(size.width * 0.02),
-                        decoration: BoxDecoration(
-                          color: ColorSys.secondaryLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_rounded,
-                          size: size.width * 0.04,
-                          color: ColorSys.primary,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      width: size.width * 0.37,
-                      height: iconContainerSize * 1.3,
+      body: SafeArea(
+        child: Column(
+          children: [
+            SizedBox(
+              height: containerHeight,
+              child: Stack(
+                children: [
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
                       decoration: BoxDecoration(
-                        border: Border.all(
-                          color: ColorSys.primary,
-                          width: size.width * 0.005,
+                        color: ColorSys.primaryLight,
+                        borderRadius: const BorderRadius.only(
+                          topRight: Radius.circular(12),
+                          topLeft: Radius.circular(12),
                         ),
-                        borderRadius: BorderRadius.circular(size.width * 0.03),
-                        color: Colors.white,
                       ),
-                      child: PageView.builder(
-                        controller: _pageController,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: availableItems.length,
-                        onPageChanged: (index) {
+                      height: containerHeight * 0.5,
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: _prevPage,
+                        child: Container(
+                          margin: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+                          padding: EdgeInsets.all(size.width * 0.02),
+                          decoration: BoxDecoration(
+                            color: ColorSys.secondaryLight,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.arrow_back_ios_rounded,
+                            size: size.width * 0.04,
+                            color: ColorSys.primary,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: size.width * 0.37,
+                        height: iconContainerSize * 1.3,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: ColorSys.primary,
+                            width: size.width * 0.005,
+                          ),
+                          borderRadius: BorderRadius.circular(size.width * 0.03),
+                          color: Colors.white,
+                        ),
+                        child: PageView.builder(
+                          controller: _pageController,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: availableItems.length,
+                          onPageChanged: (index) {
+                            setState(() {
+                              _currentPage = index;
+                            });
+                          },
+                          itemBuilder: (context, index) {
+                            int itemId = availableItems[index];
+                            final item = widget.gameItems[itemId];
+                            return Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Draggable<int>(
+                                  data: itemId,
+                                  dragAnchorStrategy: (draggable, context, position) {
+                                    final RenderBox renderObject = context.findRenderObject() as RenderBox;
+                                    final size = renderObject.size;
+                                    return Offset(size.width / 2, size.height / 2);
+                                  },
+                                  feedbackOffset: Offset(-size.width * 0.1, -size.width * 0.1),
+                                  onDragStarted: () {
+                                    setState(() {
+                                      currentDragItem = itemId;
+                                    });
+                                  },
+                                  onDraggableCanceled: (velocity, offset) {
+                                    setState(() {
+                                      _highlightedPointIndex = null;
+                                    });
+                                    currentDragItem = null;
+                                  },
+                                  onDragCompleted: () {
+                                    setState(() {
+                                      _highlightedPointIndex = null;
+                                    });
+                                    currentDragItem = null;
+                                  },
+                                  feedback: Material(
+                                    color: Colors.transparent,
+                                    child: DraggableImageCard(
+                                      imageUrl: item.imageUrl,
+                                      title: item.title,
+                                      isFeedback: true,
+                                    ),
+                                  ),
+                                  childWhenDragging: Opacity(
+                                    opacity: 0.3,
+                                    child: DraggableImageCard(
+                                      imageUrl: item.imageUrl,
+                                      title: item.title,
+                                    ),
+                                  ),
+                                  child: DraggableImageCard(
+                                    imageUrl: item.imageUrl,
+                                    title: item.title,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: _nextPage,
+                        child: Container(
+                          margin: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+                          padding: EdgeInsets.all(size.width * 0.02),
+                          decoration: BoxDecoration(
+                            color: ColorSys.secondaryLight,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: size.width * 0.04,
+                            color: ColorSys.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: size.height * 0.03),
+            Text(
+              "مندرجہ بالا تصویروں کو کولڈ چین کے مطابق ترتیب دیں۔",
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: "UrduType",
+                color: ColorSys.primary
+              )
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  CustomPaint(
+                    size: Size(size.width, draggableAreaHeight),
+                    painter: PathPainter(
+                      droppedItems: droppedItems,
+                      gameItems: widget.gameItems,
+                      points: points,
+                      highlightedPointIndex: _highlightedPointIndex,
+                      loadedImages: loadedImages,
+                    ),
+                  ),
+                  for (int i = 0; i < points.length; i++)
+                    Positioned(
+                      left: points[i].dx - (dragTargetSize * 1.5),
+                      top: points[i].dy - (dragTargetSize * 1.5),
+                      child: DragTarget<int>(
+                        onWillAccept: (data) {
                           setState(() {
-                            _currentPage = index;
+                            _highlightedPointIndex = i;
+                          });
+                          return droppedItems[i] == null;
+                        },
+                        onAccept: (data) {
+                          _handleDrop(i, data);
+                        },
+                        onLeave: (data) {
+                          setState(() {
+                            _highlightedPointIndex = null;
                           });
                         },
-                        itemBuilder: (context, index) {
-                          int itemId = availableItems[index];
-                          final item = widget.gameItems[itemId];
-                          return Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Draggable<int>(
-                                data: itemId,
-                                dragAnchorStrategy: (draggable, context, position) {
-                                  final RenderBox renderObject = context.findRenderObject() as RenderBox;
-                                  final size = renderObject.size;
-                                  return Offset(size.width / 2, size.height / 2);
-                                },
-                                feedbackOffset: Offset(-size.width * 0.1, -size.width * 0.1),
-                                onDragStarted: () {
-                                  setState(() {
-                                    currentDragItem = itemId;
-                                  });
-                                },
-                                onDraggableCanceled: (velocity, offset) {
-                                  setState(() {
-                                    _highlightedPointIndex = null;
-                                  });
-                                  currentDragItem = null;
-                                },
-                                onDragCompleted: () {
-                                  setState(() {
-                                    _highlightedPointIndex = null;
-                                  });
-                                  currentDragItem = null;
-                                },
-                                feedback: Material(
-                                  color: Colors.transparent,
-                                  child: DraggableImageCard(
-                                    imageUrl: item.imageUrl,
-                                    title: item.title,
-                                    isFeedback: true,
-                                  ),
-                                ),
-                                childWhenDragging: Opacity(
-                                  opacity: 0.3,
-                                  child: DraggableImageCard(
-                                    imageUrl: item.imageUrl,
-                                    title: item.title,
-                                  ),
-                                ),
-                                child: DraggableImageCard(
-                                  imageUrl: item.imageUrl,
-                                  title: item.title,
-                                ),
-                              ),
-                            ],
+                        builder: (context, candidateData, rejectedData) {
+                          return Container(
+                            width: dragTargetSize * 3,
+                            height: dragTargetSize * 3,
+                            color: Colors.transparent,
                           );
                         },
                       ),
                     ),
-                    GestureDetector(
-                      onTap: _nextPage,
-                      child: Container(
-                        margin: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-                        padding: EdgeInsets.all(size.width * 0.02),
-                        decoration: BoxDecoration(
-                          color: ColorSys.secondaryLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: size.width * 0.04,
-                          color: ColorSys.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: size.height * 0.03),
-          Text(
-            "مندرجہ بالا تصویروں کو کولڈ چین کے مطابق ترتیب دیں۔",
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontFamily: "UrduType",
-              color: ColorSys.primary
-            )
-          ),
-          Expanded(
-            child: Stack(
-              children: [
-                CustomPaint(
-                  size: Size(size.width, draggableAreaHeight),
-                  painter: PathPainter(
-                    droppedItems: droppedItems,
-                    gameItems: widget.gameItems,
-                    points: points,
-                    highlightedPointIndex: _highlightedPointIndex,
-                    loadedImages: loadedImages,
-                  ),
-                ),
-                for (int i = 0; i < points.length; i++)
-                  Positioned(
-                    left: points[i].dx - (dragTargetSize * 1.5),
-                    top: points[i].dy - (dragTargetSize * 1.5),
-                    child: DragTarget<int>(
-                      onWillAccept: (data) {
-                        setState(() {
-                          _highlightedPointIndex = i;
-                        });
-                        return droppedItems[i] == null;
-                      },
-                      onAccept: (data) {
-                        _handleDrop(i, data);
-                      },
-                      onLeave: (data) {
-                        setState(() {
-                          _highlightedPointIndex = null;
-                        });
-                      },
-                      builder: (context, candidateData, rejectedData) {
-                        return Container(
-                          width: dragTargetSize * 3,
-                          height: dragTargetSize * 3,
-                          color: Colors.transparent,
-                        );
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(size.width * 0.03),
-            child: ElevatedButton(
-              onPressed: allItemsPlaced ? _handleContinue : null,
-              style: ElevatedButton.styleFrom(
-                minimumSize: Size(double.infinity, size.height * 0.05),
-                backgroundColor: allItemsPlaced ? ColorSys.primary : Colors.grey,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                ],
               ),
-              child: Text(
-                'جاری رکھیں',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.white,
-                  fontFamily: 'UrduType',
+            ),
+            Padding(
+              padding: EdgeInsets.all(size.width * 0.03),
+              child: ElevatedButton(
+                onPressed: allItemsPlaced ? _handleContinue : null,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: Size(double.infinity, size.height * 0.05),
+                  backgroundColor: allItemsPlaced ? ColorSys.primary : Colors.grey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'جاری رکھیں',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.white,
+                    fontFamily: 'UrduType',
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
