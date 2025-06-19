@@ -2146,35 +2146,22 @@
               "videoUrl": "assets/videos/carriers_video.mp4",
               "interactiveQuestions": [
                 {
-                  "timestamp": 28,
-                  "question": "What do IRLs store?",
+                  "timestamp": 147,
+                  "question": "When should a cold box be opened during an immunization session?",
                   "options": [
-                    "Only vaccines",
-                    "Vaccines, diluents, and cold packs",
-                    "Only cold packs",
-                    "Medical records"
+                    "After every hour to check the vaccines",
+                    "Only when taking out vaccines",
+                    "To show the community the packed vaccines "
                   ],
                   "correctAnswerIndex": 1
                 },
                 {
-                  "timestamp": 164,
-                  "question": "Which vaccines are cold-sensitive? ",
+                  "timestamp": 450,
+                  "question": "Where should vaccines be placed inside a vaccine carrier?  ",
                   "options": [
-                    "Polio, BCG, Measles",
-                    "All vaccines",
-                    "Hepatitis B, Pentavalent, TT",
-                    "None of the above"
-                  ],
-                  "correctAnswerIndex": 2
-                },
-                {
-                  "timestamp": 270,
-                  "question": "How often should temperature checks be logged in ILRs?",
-                  "options": [
-                    "Once a week",
-                    "Once a day",
-                    "At least twice a day",
-                    "Only when issues arise"
+                    "Directly on the cold packs",
+                    "In a metal container",
+                    "In a plastic bag in the center, between cold packs"
                   ],
                   "correctAnswerIndex": 2
                 }
@@ -2188,40 +2175,27 @@
             "progress": 0.36,
             "type": "video",
             "data": {
-              "videoUrl": "assets/videos/2video.mp4",
+              "videoUrl": "assets/videos/cleaning_video.mp4",
               "interactiveQuestions": [
                 {
-                  "timestamp": 28,
-                  "question": "What do IRLs store?",
+                  "timestamp": 63,
+                  "question": "How should vaccine carriers be dried after cleaning?",
                   "options": [
-                    "Only vaccines",
-                    "Vaccines, diluents, and cold packs",
-                    "Only cold packs",
-                    "Medical records"
+                    "Kept closed to avoid dust",
+                    "Dried in direct sunlight",
+                    "Left open in a shaded area until fully dry "
+                  ],
+                  "correctAnswerIndex": 2
+                },
+                {
+                  "timestamp": 96,
+                  "question": "What should you do if you find a crack in a cold box or vaccine carrier?  ",
+                  "options": [
+                    "Ignore it if it’s small",
+                    "Use tape temporarily and inform the EPI coordinator",
+                    "Continue using it as usual"
                   ],
                   "correctAnswerIndex": 1
-                },
-                {
-                  "timestamp": 164,
-                  "question": "Which vaccines are cold-sensitive? ",
-                  "options": [
-                    "Polio, BCG, Measles",
-                    "All vaccines",
-                    "Hepatitis B, Pentavalent, TT",
-                    "None of the above"
-                  ],
-                  "correctAnswerIndex": 2
-                },
-                {
-                  "timestamp": 270,
-                  "question": "How often should temperature checks be logged in ILRs?",
-                  "options": [
-                    "Once a week",
-                    "Once a day",
-                    "At least twice a day",
-                    "Only when issues arise"
-                  ],
-                  "correctAnswerIndex": 2
                 }
               ]
             }
@@ -2233,38 +2207,25 @@
             "progress": 0.0,
             "type": "video",
             "data": {
-              "videoUrl": "assets/videos/2video.mp4",
+              "videoUrl": "assets/videos/troubleshooting_video.mp4",
               "interactiveQuestions": [
                 {
-                  "timestamp": 28,
-                  "question": "What do IRLs store?",
+                  "timestamp": 110,
+                  "question": "What happens when the 30 DTR detects unsafe temperatures? ",
                   "options": [
-                    "Only vaccines",
-                    "Vaccines, diluents, and cold packs",
-                    "Only cold packs",
-                    "Medical records"
+                    "The ILR shuts down automatically",
+                    "A cross sign appears on the screen",
+                    "The vaccines are moved to another fridge"
                   ],
                   "correctAnswerIndex": 1
                 },
                 {
-                  "timestamp": 164,
-                  "question": "Which vaccines are cold-sensitive? ",
+                  "timestamp": 246,
+                  "question": "How often should solar panels be cleaned in dusty or polluted areas?  ",
                   "options": [
-                    "Polio, BCG, Measles",
-                    "All vaccines",
-                    "Hepatitis B, Pentavalent, TT",
-                    "None of the above"
-                  ],
-                  "correctAnswerIndex": 2
-                },
-                {
-                  "timestamp": 270,
-                  "question": "How often should temperature checks be logged in ILRs?",
-                  "options": [
-                    "Once a week",
-                    "Once a day",
-                    "At least twice a day",
-                    "Only when issues arise"
+                    "Every 3 months",
+                    "Only when they look dirty",
+                    "Every week"
                   ],
                   "correctAnswerIndex": 2
                 }
