@@ -74,7 +74,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
       Offset(width * 0.80, height * 0.08),
       Offset(width * 0.55, height * 0.15),
       Offset(width * 0.18, height * 0.09),
-      Offset(width * 0.10, height * 0.21),
+      Offset(width * 0.19, height * 0.21),
       Offset(width * 0.45, height * 0.27),
       Offset(width * 0.78, height * 0.30),
       Offset(width * 0.53, height * 0.40),
@@ -95,7 +95,8 @@ class _ColdChainGameState extends State<ColdChainGame> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.transparent,
           child: Stack(
             alignment: Alignment.topCenter,
@@ -105,7 +106,10 @@ class _ColdChainGameState extends State<ColdChainGame> {
                 width: screenWidth * 0.8,
                 height: dialogHeight,
                 padding: EdgeInsets.fromLTRB(
-                    screenWidth * 0.05, birdSize / 2 + screenHeight * 0.03, screenWidth * 0.05, screenHeight * 0.01),
+                    screenWidth * 0.05,
+                    birdSize / 2 + screenHeight * 0.03,
+                    screenWidth * 0.05,
+                    screenHeight * 0.01),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
@@ -179,12 +183,13 @@ class _ColdChainGameState extends State<ColdChainGame> {
         final imageStream = imageProvider.resolve(ImageConfiguration());
         ImageStreamListener? imageStreamListener;
         imageStreamListener = ImageStreamListener(
-              (ImageInfo info, bool synchronousCall) {
+          (ImageInfo info, bool synchronousCall) {
             completer.complete(info.image);
             imageStream.removeListener(imageStreamListener!);
           },
           onError: (exception, stackTrace) {
-            print('Error loading image ${widget.gameItems[i].imageUrl}: $exception');
+            print(
+                'Error loading image ${widget.gameItems[i].imageUrl}: $exception');
             completer.completeError(exception, stackTrace);
           },
         );
@@ -246,7 +251,8 @@ class _ColdChainGameState extends State<ColdChainGame> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.transparent,
           child: Stack(
             alignment: Alignment.topCenter,
@@ -256,7 +262,10 @@ class _ColdChainGameState extends State<ColdChainGame> {
                 width: screenWidth * 0.8,
                 height: dialogHeight,
                 padding: EdgeInsets.fromLTRB(
-                    screenWidth * 0.05, birdSize / 2 + screenHeight * 0.03, screenWidth * 0.05, screenHeight * 0.01),
+                    screenWidth * 0.05,
+                    birdSize / 2 + screenHeight * 0.03,
+                    screenWidth * 0.05,
+                    screenHeight * 0.01),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
@@ -271,15 +280,14 @@ class _ColdChainGameState extends State<ColdChainGame> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text(
-                              "$remainingTries کوششیں باقی ہیں!",
-                              style: appTheme.bodyLarge?.copyWith(
-                                color: ColorSys.primary,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'UrduType',
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
+                            Text("!$remainingTries کوششیں باقی ہیں",
+                                style: appTheme.bodyLarge?.copyWith(
+                                  color: ColorSys.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'UrduType',
+                                ),
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.ltr),
                             SizedBox(height: screenHeight * 0.01),
                             Text(
                               "کچھ آئٹمز غلط جگہ پر رکھے گئے ہیں۔ دوبارہ کوشش کریں!",
@@ -288,7 +296,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
                                 fontFamily: 'UrduType',
                               ),
                               textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
+                              textDirection: TextDirection.ltr,
                             ),
                           ],
                         ),
@@ -297,7 +305,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
                     Padding(
                       padding: EdgeInsets.only(top: screenHeight * 0.01),
                       child: MyCustomButton(
-                        title: "دوبارہ کوشش کریں",
+                        title: "Try Again",
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
@@ -334,9 +342,9 @@ class _ColdChainGameState extends State<ColdChainGame> {
 
       if (allCorrectlyPlaced) {
         Get.off(() => ResultScreen(
-          xpEarned: 1000,
-          contentId: widget.contentId,
-        ));
+              xpEarned: 1000,
+              contentId: widget.contentId,
+            ));
       } else if (overallTries > 0) {
         overallTries--;
         List<int> itemsToReturn = [];
@@ -354,9 +362,9 @@ class _ColdChainGameState extends State<ColdChainGame> {
           _showAttemptsWarningDialog(context, overallTries);
         } else {
           Get.off(() => ResultScreen(
-            xpEarned: 0,
-            contentId: widget.contentId,
-          ));
+                xpEarned: 0,
+                contentId: widget.contentId,
+              ));
         }
       }
     });
@@ -415,7 +423,8 @@ class _ColdChainGameState extends State<ColdChainGame> {
                       GestureDetector(
                         onTap: _prevPage,
                         child: Container(
-                          margin: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: size.width * 0.05),
                           padding: EdgeInsets.all(size.width * 0.02),
                           decoration: BoxDecoration(
                             color: ColorSys.secondaryLight,
@@ -436,7 +445,8 @@ class _ColdChainGameState extends State<ColdChainGame> {
                             color: ColorSys.primary,
                             width: size.width * 0.005,
                           ),
-                          borderRadius: BorderRadius.circular(size.width * 0.03),
+                          borderRadius:
+                              BorderRadius.circular(size.width * 0.03),
                           color: Colors.white,
                         ),
                         child: PageView.builder(
@@ -456,12 +466,16 @@ class _ColdChainGameState extends State<ColdChainGame> {
                               children: [
                                 Draggable<int>(
                                   data: itemId,
-                                  dragAnchorStrategy: (draggable, context, position) {
-                                    final RenderBox renderObject = context.findRenderObject() as RenderBox;
+                                  dragAnchorStrategy:
+                                      (draggable, context, position) {
+                                    final RenderBox renderObject =
+                                        context.findRenderObject() as RenderBox;
                                     final size = renderObject.size;
-                                    return Offset(size.width / 2, size.height / 2);
+                                    return Offset(
+                                        size.width / 2, size.height / 2);
                                   },
-                                  feedbackOffset: Offset(-size.width * 0.1, -size.width * 0.1),
+                                  feedbackOffset: Offset(
+                                      -size.width * 0.1, -size.width * 0.1),
                                   onDragStarted: () {
                                     setState(() {
                                       currentDragItem = itemId;
@@ -507,7 +521,8 @@ class _ColdChainGameState extends State<ColdChainGame> {
                       GestureDetector(
                         onTap: _nextPage,
                         child: Container(
-                          margin: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: size.width * 0.05),
                           padding: EdgeInsets.all(size.width * 0.02),
                           decoration: BoxDecoration(
                             color: ColorSys.secondaryLight,
@@ -526,13 +541,9 @@ class _ColdChainGameState extends State<ColdChainGame> {
               ),
             ),
             SizedBox(height: size.height * 0.03),
-            Text(
-              "مندرجہ بالا تصویروں کو کولڈ چین کے مطابق ترتیب دیں۔",
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: "UrduType",
-                color: ColorSys.primary
-              )
-            ),
+            Text("مندرجہ بالا تصویروں کو کولڈ چین کے مطابق ترتیب دیں۔",
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontFamily: "UrduType", color: ColorSys.primary)),
             Expanded(
               child: Stack(
                 children: [
@@ -583,7 +594,8 @@ class _ColdChainGameState extends State<ColdChainGame> {
                 onPressed: allItemsPlaced ? _handleContinue : null,
                 style: ElevatedButton.styleFrom(
                   minimumSize: Size(double.infinity, size.height * 0.05),
-                  backgroundColor: allItemsPlaced ? ColorSys.primary : Colors.grey,
+                  backgroundColor:
+                      allItemsPlaced ? ColorSys.primary : Colors.grey,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -591,9 +603,9 @@ class _ColdChainGameState extends State<ColdChainGame> {
                 child: Text(
                   'جاری رکھیں',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white,
-                    fontFamily: 'UrduType',
-                  ),
+                        color: Colors.white,
+                        fontFamily: 'UrduType',
+                      ),
                 ),
               ),
             ),
@@ -602,7 +614,6 @@ class _ColdChainGameState extends State<ColdChainGame> {
       ),
     );
   }
-
 }
 
 void _showAttemptsWarningDialog(BuildContext context, int remainingAttempts) {
