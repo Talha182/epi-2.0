@@ -119,17 +119,17 @@ class ChatScreen extends StatelessWidget {
             ),
 
             // Attachment Button
-            IconButton(
-              icon: Icon(Icons.attach_file_rounded, color: ColorSys.primary),
-              onPressed: () {},
-            ),
+            // IconButton(
+            //   icon: Icon(Icons.attach_file_rounded, color: ColorSys.primary),
+            //   onPressed: () {},
+            // ),
 
             // Send/Mic Button (Fixed for Emojis)
             Obx(
                   () => chatController.messageText.value.isEmpty
                   ? IconButton(
                 icon:
-                Icon(Icons.mic_none_rounded, color: ColorSys.primary),
+                Icon(Icons.send_rounded, color: ColorSys.gray),
                 onPressed: () {},
               )
                   : IconButton(

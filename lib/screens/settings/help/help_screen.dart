@@ -56,16 +56,16 @@ class HelpScreen extends StatelessWidget {
                 SizedBox(height: screenHeight * 0.02),
 
                 // Help Items wrapped in CustomShowcase
-                CustomShowcase(
-                  imageIndex: 1,
-                  showcaseKey: _contactUsKey,
-                  description: "Get in touch with our support team asdasd asdasd asd asd asdasdasdasd as dadasda asd",
-                  child: HelpItem(
-                    title: "Contact Us",
-                    onTap: () {
-                    },
-                  ),
-                ),
+                // CustomShowcase(
+                //   imageIndex: 1,
+                //   showcaseKey: _contactUsKey,
+                //   description: "Get in touch with our support team asdasd asdasd asd asd asdasdasdasd as dadasda asd",
+                //   child: HelpItem(
+                //     title: "Contact Us",
+                //     onTap: () {
+                //     },
+                //   ),
+                // ),
                 CustomShowcase(
                   imageIndex: 1,
                   showcaseKey: _termsKey,
@@ -88,17 +88,17 @@ class HelpScreen extends StatelessWidget {
                     },
                   ),
                 ),
-                CustomShowcase(
-                  imageIndex: 1,
-                  showcaseKey: _appInfoKey,
-                  description: "View information about the app.",
-                  child: HelpItem(
-                    title: "App Info",
-                    showDivider: false,
-                    onTap: () {
-                    },
-                  ),
-                ),
+                // CustomShowcase(
+                //   imageIndex: 1,
+                //   showcaseKey: _appInfoKey,
+                //   description: "View information about the app.",
+                //   child: HelpItem(
+                //     title: "App Info",
+                //     showDivider: false,
+                //     onTap: () {
+                //     },
+                //   ),
+                // ),
               ],
             ),
           ),

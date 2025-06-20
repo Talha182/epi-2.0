@@ -46,8 +46,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         setState(() {
           _user = user;
           nameController.text = user?.name ?? '';
-          // emailController.text = user?.email ?? '';
-          passwordController.text = '*******';
+          // Set the actual password, not asterisks
+          passwordController.text = user?.password ?? '';
           selectedAvatar = user?.imagePath ?? "assets/default_avatar.png";
           _isLoading = false;
         });
@@ -61,10 +61,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final updatedUser = User(
       id: _user!.id,
       name: nameController.text.trim(),
-      // email: emailController.text.trim(),
-      password: passwordController.text.trim() == '*******'
-          ? _user!.password
-          : passwordController.text.trim(),
+      // Use the password from controller directly
+      password: passwordController.text.trim(),
       imagePath: selectedAvatar!,
       age: _user!.age,
       gender: _user!.gender,
@@ -83,20 +81,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     await userDao.updateUser(updatedUser);
 
     box.write('userName', updatedUser.name);
-    // box.write('userEmail', updatedUser.email);
     box.write('userImage', selectedAvatar);
 
     _showSnackbar(
       title: "Success",
       message: "Profile Updated Successfully!",
-      backgroundColor: const Color(0xff4AFE5F),
+      backgroundColor: ColorSys.primary,
     );
   }
 
   void _showSnackbar(
       {required String title,
-      required String message,
-      required Color backgroundColor}) {
+        required String message,
+        required Color backgroundColor}) {
     Get.snackbar(
       title,
       message,
@@ -139,7 +136,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         builder: (context, setStateDialog) {
           return Dialog(
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -147,9 +144,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 children: [
                   Text("Choose your avatar",
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: ColorSys.primary,
-                          )),
+                        fontWeight: FontWeight.bold,
+                        color: ColorSys.primary,
+                      )),
                   SizedBox(height: 16),
                   GridView.builder(
                     shrinkWrap: true,
@@ -207,7 +204,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     box.remove('userId');
     box.remove('userName');
     box.remove('userImage');
-    Get.offAllNamed(AppRoutes.ONBOARDING); // Use offAllNamed to clear navigation stack
+    Get.offAllNamed(AppRoutes.ONBOARDING);
   }
 
   void _showManageAccountDialog() {
@@ -249,7 +246,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               MyCustomButton(
                 title: "Delete your account",
                 onPressed: () {
-                  Get.back(); // Close the manage account dialog
+                  Get.back();
                   _showDeleteConfirmationDialog();
                 },
                 isOutlined: true,
@@ -263,8 +260,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 backgroundColor: ColorSys.colorBlue1000,
                 textColor: Colors.white,
                 onPressed: () {
-                  Get.back(); // Close the dialog
-                  _logout(); // Perform logout
+                  Get.back();
+                  _logout();
                   _showSnackbar(
                     title: "Logged Out",
                     message: "You have been logged out successfully!",
@@ -304,15 +301,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 onPressed: () async {
                   if (_user != null) {
                     final userDao = _databaseService.userDao;
-                    await userDao.deleteUser(_user!); // Delete user from database
-                    _logout(); // Perform logout after deletion
+                    await userDao.deleteUser(_user!);
+                    _logout();
                     _showSnackbar(
                       title: "Account Deleted",
                       message: "Your account has been deleted permanently!",
                       backgroundColor: const Color(0xFFFF6B6B),
                     );
                   }
-                  Get.back(); // Close the confirmation dialog
+                  Get.back();
                 },
                 isOutlined: true,
                 borderColor: ColorSys.primary,
@@ -323,7 +320,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 backgroundColor: ColorSys.colorBlue1000,
                 textColor: Colors.white,
                 onPressed: () {
-                  Get.back(); // Close the dialog without action
+                  Get.back();
                 },
               ),
             ],
@@ -345,69 +342,69 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: SingleChildScrollView(
-                child: AnimationLimiter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: AnimationConfiguration.toStaggeredList(
-                      duration: const Duration(milliseconds: 375),
-                      childAnimationBuilder: (widget) => SlideAnimation(
-                        verticalOffset: 50.0,
-                        child: FadeInAnimation(
-                          child: widget,
-                        ),
-                      ),
-                      children: [
-                        const SizedBox(height: 20),
-                        Stack(
-                          alignment: Alignment.bottomRight,
-                          children: [
-                            CircleAvatar(
-                              radius: 80,
-                              backgroundImage: AssetImage(selectedAvatar!),
-                            ),
-                            Positioned(
-                              right: 20,
-                              child: GestureDetector(
-                                onTap: _showAvatarSelectionDialog,
-                                child: Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: SvgPicture.asset(
-                                      'assets/images/edit.svg'),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        CustomTextField(
-                          hintText: "",
-                          label: "Name",
-                          controller: nameController,
-                          isPassword: false,
-                        ),
-                        CustomTextField(
-                          hintText: "",
-                          label: "Password",
-                          controller: passwordController,
-                          isPassword: true,
-                        ),
-                        const SizedBox(height: 20),
-                        MyCustomButton(
-                          title: "Save Changes",
-                          onPressed: _updateProfile,
-                        ),
-                      ],
-                    ),
+        padding: const EdgeInsets.all(20.0),
+        child: SingleChildScrollView(
+          child: AnimationLimiter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: AnimationConfiguration.toStaggeredList(
+                duration: const Duration(milliseconds: 375),
+                childAnimationBuilder: (widget) => SlideAnimation(
+                  verticalOffset: 50.0,
+                  child: FadeInAnimation(
+                    child: widget,
                   ),
                 ),
+                children: [
+                  const SizedBox(height: 20),
+                  Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      CircleAvatar(
+                        radius: 80,
+                        backgroundImage: AssetImage(selectedAvatar!),
+                      ),
+                      Positioned(
+                        right: 20,
+                        child: GestureDetector(
+                          onTap: _showAvatarSelectionDialog,
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: SvgPicture.asset(
+                                'assets/images/edit.svg'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  CustomTextField(
+                    hintText: "",
+                    label: "Name",
+                    controller: nameController,
+                    isPassword: false,
+                  ),
+                  CustomTextField(
+                    hintText: "",
+                    label: "Password",
+                    controller: passwordController,
+                    isPassword: true,
+                  ),
+                  const SizedBox(height: 20),
+                  MyCustomButton(
+                    title: "Save Changes",
+                    onPressed: _updateProfile,
+                  ),
+                ],
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }
