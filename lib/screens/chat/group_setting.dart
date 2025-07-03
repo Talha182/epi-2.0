@@ -164,7 +164,7 @@ class GroupSettingsScreen extends StatelessWidget {
         
                 _buildMenuItem(
                   context: context,
-                  icon: "assets/images/notification.svg",
+                  icon: "assets/images/notification-icon.svg",
                   title: 'Notifications',
                   trailing: Transform.scale(
                     scale: 0.8,

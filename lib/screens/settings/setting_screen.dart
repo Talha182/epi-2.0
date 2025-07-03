@@ -88,7 +88,7 @@ class SettingScreen extends StatelessWidget {
                         ),
                         _divider(),
                         _buildListTile(
-                          icon: 'assets/images/notification.svg',
+                          icon: 'assets/images/notification-icon.svg',
                           title: 'Notifications',
                           onTap: () {
                             Get.to(() => NotificationSettingScreen(),

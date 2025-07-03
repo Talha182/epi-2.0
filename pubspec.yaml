@@ -74,8 +74,8 @@ flutter:
     - assets/chainGame/
     - assets/comicMod2/
     - assets/arrangementGame/
-#    - assets/videos/1video.mp4
-#    - assets/videos/2video.mp4
+    - assets/videos/1video.mp4
+    - assets/videos/2video.mp4
     - assets/videos/carriers_video.mp4
     - assets/videos/demonstration_video.mp4
     - assets/videos/troubleshooting_video.mp4
