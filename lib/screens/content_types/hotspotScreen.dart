@@ -31,7 +31,7 @@ class HotspotScreen extends StatefulWidget {
   _HotspotScreenState createState() => _HotspotScreenState();
 }
 
-class _HotspotScreenState extends State<HotspotScreen> {
+class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateMixin {
   final _contentController = Get.find<ContentController>();
   final box = GetStorage();
   int? selectedSpotIndex;
@@ -39,10 +39,15 @@ class _HotspotScreenState extends State<HotspotScreen> {
   Set<int> clickedSpots = {};
   int totalSpots = 0;
   int totalClickedSpots = 0;
+  int nextActiveSpot = 0; // Track which spot should be active next
 
   final GlobalKey _hotspotShowcaseKey = GlobalKey();
   Size? _imageSize;
   final GlobalKey _imageKey = GlobalKey();
+
+  // Animation controller for pulsing effect
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnimation;
 
   @override
   void initState() {
@@ -50,19 +55,42 @@ class _HotspotScreenState extends State<HotspotScreen> {
     totalSpots = widget.contentData.spotImages!
         .fold(0, (sum, img) => sum + img.positions.length);
 
+    // Initialize pulse animation
+    _pulseController = AnimationController(
+      duration: const Duration(seconds: 1),
+      vsync: this,
+    );
+
+    _pulseAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.5,
+    ).animate(CurvedAnimation(
+      parent: _pulseController,
+      curve: Curves.easeInOut,
+    ));
+
+    // Start pulsing animation
+    _pulseController.repeat(reverse: true);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadImageSize();
     });
   }
 
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
   void _loadImageSize() async {
     final imageProvider =
-        AssetImage(widget.contentData.spotImages![currentImageIndex].imageUrl);
+    AssetImage(widget.contentData.spotImages![currentImageIndex].imageUrl);
     final completer = Completer<Size>();
     final imageStream = imageProvider.resolve(ImageConfiguration());
     ImageStreamListener? imageStreamListener;
     imageStreamListener = ImageStreamListener(
-      (ImageInfo info, bool synchronousCall) {
+          (ImageInfo info, bool synchronousCall) {
         completer.complete(
             Size(info.image.width.toDouble(), info.image.height.toDouble()));
         imageStream.removeListener(imageStreamListener!);
@@ -74,23 +102,33 @@ class _HotspotScreenState extends State<HotspotScreen> {
   }
 
   void togglePopup(int index, String title, String description) {
+    // Only allow clicking if this spot is unlocked (either active or already clicked)
+    if (index > nextActiveSpot) {
+      return;
+    }
+
+    // If this is a new spot being clicked for the first time
     if (!clickedSpots.contains(index)) {
       setState(() {
         clickedSpots.add(index);
         totalClickedSpots++;
+        // Only increment nextActiveSpot if this was the active spot
+        if (index == nextActiveSpot) {
+          nextActiveSpot++; // Move to next spot
+        }
       });
     }
 
     Get.defaultDialog(
       title: title,
-      
+
       titleStyle: TextStyle(
         fontFamily: "UrduType",
         color: ColorSys.primary,
         fontSize: 20,
-        
+
       ),
-      
+
       content: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(Get.context!).size.height *
@@ -124,7 +162,8 @@ class _HotspotScreenState extends State<HotspotScreen> {
       barrierDismissible: false,
     );
   }
-void showNextImage() async {
+
+  void showNextImage() async {
     double progress = getProgress();
 
     if (currentImageIndex < widget.contentData.spotImages!.length - 1) {
@@ -133,19 +172,20 @@ void showNextImage() async {
         currentImageIndex++;
         clickedSpots.clear();
         selectedSpotIndex = null;
+        nextActiveSpot = 0; // Reset to first spot for new image
         _loadImageSize();
       });
     } else {
       await _saveProgressAndExit(progress); // Save & exit only on last image
     }
-}
+  }
 
   Future<void> _saveProgress(double newProgress) async {
     int? userId = box.read('userId');
     if (userId == null) return;
 
     double existingProgress =
-        _contentController.getContentProgress(widget.contentId);
+    _contentController.getContentProgress(widget.contentId);
 
     if (newProgress > existingProgress) {
       await _contentController.updateContentProgress(
@@ -168,7 +208,7 @@ void showNextImage() async {
     if (userId == null) return;
 
     double existingProgress =
-        _contentController.getContentProgress(widget.contentId);
+    _contentController.getContentProgress(widget.contentId);
 
     if (newProgress > existingProgress) {
       await _contentController.updateContentProgress(
@@ -184,12 +224,6 @@ void showNextImage() async {
   // Call this method before navigating away
   Future<void> _handleExit() async {
     await _saveProgressAndExit(getProgress());
-  }
-
-  @override
-  void dispose() {
-    // Avoid calling _saveProgressAndExit here since it uses Navigator
-    super.dispose();
   }
 
   @override
@@ -270,7 +304,6 @@ void showNextImage() async {
                           int index = entry.key;
                           var position = entry.value;
 
-
                           RenderBox imageBox = _imageKey.currentContext!
                               .findRenderObject() as RenderBox;
                           Size renderedSize = imageBox.size;
@@ -280,41 +313,74 @@ void showNextImage() async {
                               renderedSize.height;
 
                           bool isClicked = clickedSpots.contains(index);
+                          bool isActive = index == nextActiveSpot;
+                          bool isUnlocked = index <= nextActiveSpot; // Spot is unlocked if it's been reached
+                          bool isDisabled = index > nextActiveSpot;
 
                           Widget hotspot = GestureDetector(
-                            onTap: () {
+                            onTap: isUnlocked ? () {
                               togglePopup(index, position.title, position.description);
-                            },
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Container(
-                                  width: screenWidth * 0.08,
-                                  height: screenWidth * 0.08,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: isClicked ? Colors.green : ColorSys.primary,
-                                      width: 3,
-                                    ),
+                            } : null, // Only allow tapping if unlocked
+                            child: AnimatedBuilder(
+                              animation: _pulseAnimation,
+                              builder: (context, child) {
+                                double scale = isActive ? _pulseAnimation.value : 1.0;
+                                return Transform.scale(
+                                  scale: scale,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Container(
+                                        width: screenWidth * 0.08,
+                                        height: screenWidth * 0.08,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: isClicked
+                                                ? Colors.green
+                                                : isActive
+                                                ? ColorSys.primary
+                                                : ColorSys.gray,
+                                            width: 3,
+                                          ),
+                                        ),
+                                      ),
+                                      Container(
+                                        width: screenWidth * 0.05,
+                                        height: screenWidth * 0.05,
+                                        decoration: BoxDecoration(
+                                          color: isClicked
+                                              ? Colors.green
+                                              : isActive
+                                              ? ColorSys.primary
+                                              : ColorSys.gray,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      // Add pulsing ring for active spot
+                                      if (isActive && !isClicked)
+                                        Container(
+                                          width: screenWidth * 0.12,
+                                          height: screenWidth * 0.12,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: ColorSys.primary.withOpacity(0.3),
+                                              width: 2,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                ),
-                                Container(
-                                  width: screenWidth * 0.05,
-                                  height: screenWidth * 0.05,
-                                  decoration: BoxDecoration(
-                                    color: isClicked ? Colors.green : ColorSys.primary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ],
+                                );
+                              },
                             ),
                           );
 
                           if (index == 0) {
                             hotspot = CustomShowcase(
                               description:
-                                  "Ooo circles! Tap them, magic happens! (Not real magic, but kinda...)",
+                              "Ooo circles! Tap them, magic happens! (Not real magic, but kinda...)",
                               showcaseKey: _hotspotShowcaseKey,
                               isRound: true,
                               imageIndex: 5,
@@ -342,46 +408,46 @@ void showNextImage() async {
                     const SizedBox(height: 10),
                     allSpotsClicked()
                         ? ElevatedButton(
-                            onPressed: showNextImage,
-                            style: ElevatedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              backgroundColor: ColorSys.primary,
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.15,
-                                  vertical: screenHeight * 0.015),
-                            ),
-                            child: Text(
-                              'Continue',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: Colors.white),
-                            ),
-                          )
+                      onPressed: showNextImage,
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        backgroundColor: ColorSys.primary,
+                        padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.15,
+                            vertical: screenHeight * 0.015),
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: Colors.white),
+                      ),
+                    )
                         : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(
-                              widget.contentData.spotImages!.length,
-                              (index) => Container(
-                                margin: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.01),
-                                width: currentImageIndex == index
-                                    ? screenWidth * 0.03
-                                    : screenWidth * 0.02,
-                                height: currentImageIndex == index
-                                    ? screenWidth * 0.03
-                                    : screenWidth * 0.02,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: currentImageIndex == index
-                                      ? ColorSys.primary
-                                      : ColorSys.gray,
-                                ),
-                              ),
-                            ),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        widget.contentData.spotImages!.length,
+                            (index) => Container(
+                          margin: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.01),
+                          width: currentImageIndex == index
+                              ? screenWidth * 0.03
+                              : screenWidth * 0.02,
+                          height: currentImageIndex == index
+                              ? screenWidth * 0.03
+                              : screenWidth * 0.02,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: currentImageIndex == index
+                                ? ColorSys.primary
+                                : ColorSys.gray,
                           ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
