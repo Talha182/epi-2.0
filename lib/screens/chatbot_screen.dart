@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:math' as math;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:record/record.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -19,7 +20,7 @@ class ChatbotScreen extends StatefulWidget {
   _ChatbotScreenState createState() => _ChatbotScreenState();
 }
 
-class _ChatbotScreenState extends State<ChatbotScreen> {
+class _ChatbotScreenState extends State<ChatbotScreen> with TickerProviderStateMixin {
   final TextEditingController _messageController = TextEditingController();
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
@@ -31,6 +32,12 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   bool _isPlaying = false;
   String? _recordingPath;
   Duration _recordingDuration = Duration.zero;
+
+  // Real waveform animation
+  late AnimationController _waveformController;
+  List<double> _waveformData = List.generate(20, (index) => 0.0);
+  int _currentWaveIndex = 0;
+  double _currentAmplitude = 0.0;
 
   Future<void> _configureAudioPlayer() async {
     await _audioPlayer.setPlayerMode(PlayerMode.mediaPlayer);
@@ -52,12 +59,38 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     super.initState();
     _configureAudioPlayer();
     _requestPermissions();
+    _initializeWaveform();
+  }
+
+  void _initializeWaveform() {
+    _waveformController = AnimationController(
+      duration: const Duration(milliseconds: 50), // Faster updates for real-time
+      vsync: this,
+    );
+
+    _waveformController.addListener(() {
+      if (_isRecording) {
+        setState(() {
+          // Add current amplitude to waveform data
+          _waveformData[_currentWaveIndex] = _currentAmplitude;
+          _currentWaveIndex = (_currentWaveIndex + 1) % _waveformData.length;
+
+          // Add some smoothing to prevent jarring changes
+          for (int i = 0; i < _waveformData.length; i++) {
+            if (i != _currentWaveIndex) {
+              _waveformData[i] *= 0.95; // Gradual decay
+            }
+          }
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
     _audioRecorder.dispose();
     _audioPlayer.dispose();
+    _waveformController.dispose();
     super.dispose();
   }
 
@@ -208,7 +241,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       final path = '${directory.path}/recording_${DateTime.now().millisecondsSinceEpoch}.wav';
 
       await _audioRecorder.start(
-        const RecordConfig(encoder: AudioEncoder.wav),
+        const RecordConfig(
+          encoder: AudioEncoder.wav,
+          bitRate: 128000,
+          sampleRate: 44100,
+        ),
         path: path,
       );
 
@@ -216,9 +253,14 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         _isRecording = true;
         _recordingPath = path;
         _recordingDuration = Duration.zero;
+        _waveformData = List.generate(20, (index) => 0.0);
+        _currentWaveIndex = 0;
+        _currentAmplitude = 0.0;
       });
 
+      _waveformController.repeat();
       _startDurationTimer();
+      _startAmplitudeListener();
     } catch (e) {
       print('Error starting recording: $e');
     }
@@ -227,18 +269,23 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   Future<void> _stopRecording() async {
     try {
       await _audioRecorder.stop();
+      _waveformController.stop();
       setState(() {
         _isRecording = false;
+        _currentAmplitude = 0.0;
       });
-
-      if (_recordingPath != null && _recordingDuration.inSeconds > 0) {
-        await _sendVoiceMessage(_recordingPath!);
-      }
     } catch (e) {
       print('Error stopping recording: $e');
       setState(() {
         _isRecording = false;
       });
+    }
+  }
+
+  Future<void> _sendCurrentRecording() async {
+    if (_recordingPath != null && _recordingDuration.inSeconds > 0) {
+      await _stopRecording();
+      await _sendVoiceMessage(_recordingPath!);
     }
   }
 
@@ -249,6 +296,42 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         setState(() {
           _recordingDuration = _recordingDuration + Duration(milliseconds: 100);
         });
+        return true;
+      }
+      return false;
+    });
+  }
+
+  void _startAmplitudeListener() {
+    Future.doWhile(() async {
+      await Future.delayed(Duration(milliseconds: 50));
+      if (_isRecording) {
+        try {
+          // Get amplitude from the recorder
+          final amplitude = await _audioRecorder.getAmplitude();
+          setState(() {
+            // Normalize amplitude to 0.0 - 1.0 range
+            // The amplitude.current is typically between -160 (silence) and 0 (max)
+            double normalizedAmplitude = (amplitude.current + 160) / 160;
+            normalizedAmplitude = normalizedAmplitude.clamp(0.0, 1.0);
+
+            // Apply some smoothing and scaling for better visual effect
+            _currentAmplitude = (normalizedAmplitude * 0.7) + 0.1;
+
+            // Add some variation based on the amplitude
+            if (normalizedAmplitude > 0.3) {
+              _currentAmplitude += math.Random().nextDouble() * 0.2;
+            }
+
+            _currentAmplitude = _currentAmplitude.clamp(0.0, 1.0);
+          });
+        } catch (e) {
+          print('Error getting amplitude: $e');
+          // Fallback to random if amplitude detection fails
+          setState(() {
+            _currentAmplitude = math.Random().nextDouble() * 0.5 + 0.1;
+          });
+        }
         return true;
       }
       return false;
@@ -350,7 +433,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                           ),
                         ),
 
-                      // Recording Indicator
+                      // Recording Indicator with Real Waveform
                       if (_isRecording)
                         _buildRecordingIndicator(),
 
@@ -406,26 +489,87 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   Widget _buildRecordingIndicator() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      margin: EdgeInsets.symmetric(horizontal: 12),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.red.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.red.withOpacity(0.3)),
       ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+              ).animate(
+                onPlay: (controller) => controller.repeat(reverse: true),
+                effects: [
+                  ScaleEffect(
+                    begin: Offset(1.0, 1.0),
+                    end: Offset(1.3, 1.3),
+                    duration: Duration(milliseconds: 800),
+                  ),
+                  FadeEffect(
+                    begin: 1.0,
+                    end: 0.6,
+                    duration: Duration(milliseconds: 800),
+                  ),
+                ],
+              ),
+              SizedBox(width: 8),
+              Text(
+                "Recording: ${_formatDuration(_recordingDuration)}",
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
+          _buildRealTimeWaveform(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRealTimeWaveform() {
+    return Container(
+      height: 40,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.fiber_manual_record, color: Colors.red, size: 16),
-          SizedBox(width: 8),
-          Text(
-            "Recording: ${_formatDuration(_recordingDuration)}",
-            style: TextStyle(
-              color: Colors.red,
-              fontWeight: FontWeight.w500,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: List.generate(_waveformData.length, (index) {
+          final amplitude = _waveformData[index];
+          final height = (amplitude * 30) + 8; // Scale for better visibility
+          final isActive = index == _currentWaveIndex;
+
+          return AnimatedContainer(
+            duration: Duration(milliseconds: 80),
+            width: 3,
+            height: height,
+            margin: EdgeInsets.symmetric(horizontal: 1),
+            decoration: BoxDecoration(
+              color: isActive ? Colors.red : Colors.red.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(1.5),
+              boxShadow: isActive && amplitude > 0.5 ? [
+                BoxShadow(
+                  color: Colors.red.withOpacity(0.3),
+                  blurRadius: 2,
+                  spreadRadius: 1,
+                )
+              ] : null,
             ),
-          ),
-        ],
+          );
+        }),
       ),
     );
   }
@@ -453,8 +597,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                 controller: _messageController,
                 minLines: 1,
                 maxLines: 3,
+                enabled: !_isRecording, // Disable text input while recording
                 decoration: InputDecoration(
-                  hintText: "Type your text here or use voice",
+                  hintText: _isRecording
+                      ? "Recording... tap send to send voice message"
+                      : "Type your text here or use voice",
                   hintStyle: TextStyle(
                     fontFamily: "UrduType",
                     fontSize: 16,
@@ -466,9 +613,16 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
               ),
             ),
             IconButton(
-              icon: Icon(Icons.send_rounded, color: ColorSys.primary),
+              icon: Icon(
+                Icons.send_rounded,
+                color: _isRecording ? Colors.red : ColorSys.primary,
+              ),
               onPressed: () {
-                if (_messageController.text.trim().isNotEmpty) {
+                if (_isRecording) {
+                  // Send voice message
+                  _sendCurrentRecording();
+                } else if (_messageController.text.trim().isNotEmpty) {
+                  // Send text message
                   _sendMessage(_messageController.text.trim());
                 }
               },
