@@ -90,6 +90,11 @@ flutter:
     - assets/spot2Mod3/
     - assets/comicMod4/
     - assets/spotMod5/
+    - assets/shake_test/
+    - assets/spotMod4/
+    - assets/safety_box/
+    - assets/disposal_comic/
+    - assets/collection_of_waste/
     - assets/equityComics/
     - assets/videos/
 
