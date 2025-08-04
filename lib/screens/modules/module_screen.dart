@@ -15,6 +15,7 @@ import '../content_types/comic.dart';
 import '../content_types/flashcards/flashcard_screen.dart';
 import '../content_types/hotspotScreen.dart';
 import '../content_types/interactive_video.dart';
+import '../content_types/presentation_screen.dart';
 import '../contents/content_screen.dart';
 import '../content_types/knog_game.dart';
 import 'module_controller.dart';
@@ -322,6 +323,18 @@ class ModuleScreen extends StatelessWidget {
     }
 
     switch (type) {
+      case 'presentation':
+        if (data.images != null && data.images!.isNotEmpty) {
+          Get.to(() => PresentationScreen(
+            title: title,
+            images: data.images!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
+        } else {
+          Get.snackbar('Error', 'No presentation images available');
+        }
+        break;
       case 'comic':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => ComicScreen(

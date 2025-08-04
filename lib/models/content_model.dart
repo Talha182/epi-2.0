@@ -4,14 +4,13 @@ import 'interactive_video_model.dart';
 import 'isometric_game_model.dart';
 import 'knob_game_model.dart';
 
-
-
 class Content {
   final int id;
   final String title;
   final String description;
   final double progress;
   final String type;
+  final bool isCompleted; // ✅ Added isCompleted field
   final ContentData? data;
 
   Content({
@@ -20,16 +19,18 @@ class Content {
     required this.description,
     required this.type,
     required this.progress,
+    required this.isCompleted, // ✅ Required parameter
     this.data,
   });
 
-  // ✅ Add copyWith method
+  // ✅ Updated copyWith method
   Content copyWith({
     int? id,
     String? title,
     String? description,
     double? progress,
     String? type,
+    bool? isCompleted, // ✅ Added isCompleted parameter
     ContentData? data,
   }) {
     return Content(
@@ -37,8 +38,8 @@ class Content {
       title: title ?? this.title,
       description: description ?? this.description,
       progress: progress ?? this.progress,
-      // ✅ Allow updating progress
       type: type ?? this.type,
+      isCompleted: isCompleted ?? this.isCompleted, // ✅ Updated copyWith
       data: data ?? this.data,
     );
   }
@@ -48,14 +49,27 @@ class Content {
       id: json['id'],
       title: json['title'],
       description: json['description'],
-      progress: json['progress'],
+      progress: (json['progress'] as num?)?.toDouble() ?? 0.0,
       type: json['type'],
+      isCompleted: json['isCompleted'] ?? false, // ✅ Added with default false
       data: json['data'] != null ? ContentData.fromJson(json['data']) : null,
     );
   }
 
-
+  // ✅ Added toJson method
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'progress': progress,
+      'type': type,
+      'isCompleted': isCompleted, // ✅ Include in JSON
+      'data': data?.toJson(),
+    };
+  }
 }
+
 class ContentData {
   final List<String>? images;
   final String? videoUrl;
@@ -63,7 +77,7 @@ class ContentData {
   final List<KnobGameImage>? knobGameImages;
   final List<IsometricGameImage>? isometricGameImages;
   final List<InteractiveQuestion>? interactiveQuestions;
-  final List<DragAndDropGameItem>? dragAndDropGameItems; // ✅ Changed to a list
+  final List<DragAndDropGameItem>? dragAndDropGameItems;
 
   ContentData({
     this.images,
@@ -72,7 +86,7 @@ class ContentData {
     this.knobGameImages,
     this.isometricGameImages,
     this.interactiveQuestions,
-    this.dragAndDropGameItems, // ✅ Now a list
+    this.dragAndDropGameItems,
   });
 
   factory ContentData.fromJson(Map<String, dynamic> json) {
@@ -97,10 +111,10 @@ class ContentData {
           ? (json['dragAndDropGameItems'] as List)
           .map((e) => DragAndDropGameItem.fromJson(e))
           .toList()
-          : null, // ✅ Updated to store list
+          : null,
     );
   }
-  // Add toJson method
+
   Map<String, dynamic> toJson() {
     return {
       'images': images,
@@ -113,4 +127,3 @@ class ContentData {
     };
   }
 }
-

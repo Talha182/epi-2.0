@@ -61,7 +61,7 @@ class ModuleController extends GetxController {
       Map<int, double> progressMap = {for (var c in contentEntities) c.id: 0.0};
 
       for (var progress in progressList) {
-        progressMap[progress.contentId] = progress.progress;
+        progressMap[progress.itemId] = progress.progress;
       }
 
       double totalProgress =

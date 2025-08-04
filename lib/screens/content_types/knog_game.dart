@@ -7,6 +7,8 @@ import 'package:get/get.dart';
 import '../../controllers/knob_game_controller.dart';
 import '../../models/content_model.dart';
 import '../../utils/ColorsSys.dart';
+import '../contents/content_controller.dart';
+
 class PlacementButton extends StatelessWidget {
   final String title;
   final bool isCorrect;
@@ -107,6 +109,145 @@ class CustomActionButton extends StatelessWidget {
   }
 }
 
+// ✅ Updated KnobGameController with auto-completion logic
+class UpdatedKnobGameController extends GetxController {
+  final List<KnobGameImage> imageData;
+  final int contentId;
+  final String moduleNumber;
+  final ContentController _contentController = Get.find<ContentController>();
+
+  var currentImageIndex = 0.obs;
+  var currentQuestionAttempted = false.obs;
+  var isCorrect = false.obs;
+  var clickedButton = "".obs;
+  var showHotImage = false.obs;
+  var showColdImage = false.obs;
+  var imageOpacity = 1.0.obs;
+
+  late PageController pageController;
+  bool _hasShownCompletionMessage = false; // ✅ Prevent multiple completion messages
+
+  UpdatedKnobGameController({
+    required this.imageData,
+    required this.contentId,
+    required this.moduleNumber,
+  });
+
+  @override
+  void onInit() {
+    super.onInit();
+    pageController = PageController();
+  }
+
+  @override
+  void onClose() {
+    _updateProgress(); // ✅ Final progress update on exit
+    pageController.dispose();
+    super.onClose();
+  }
+
+  // ✅ Method to update progress with auto-completion
+  void _updateProgress() {
+    double progressPercentage = ((currentImageIndex.value + 1) / imageData.length) * 100;
+    _contentController.updateContentProgress(contentId, progressPercentage);
+
+    // ✅ Show completion message when reaching 100% (only once)
+    if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
+      _hasShownCompletionMessage = true;
+      _showCompletionMessage();
+    }
+  }
+
+  // ✅ Show completion message
+  void _showCompletionMessage() {
+    Get.snackbar(
+      'Congratulations!',
+      'You have completed the knob game!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+    );
+  }
+
+  void checkPlacement(bool isLowerSection, String buttonTitle) {
+    final currentImage = imageData[currentImageIndex.value];
+
+    // Logic to determine if placement is correct based on vaccine type
+    bool correctPlacement = false;
+    if (currentImage.vaccineName.toLowerCase().contains('heat sensitive') ||
+        currentImage.isHeatSensitive) {
+      correctPlacement = isLowerSection; // Heat sensitive vaccines go to lower section
+    } else {
+      correctPlacement = !isLowerSection; // Non-heat sensitive vaccines go to upper section
+    }
+
+    isCorrect.value = correctPlacement;
+    currentQuestionAttempted.value = true;
+    clickedButton.value = buttonTitle;
+
+    // Show hot/cold image based on correctness
+    if (correctPlacement) {
+      showColdImage.value = true;
+      showHotImage.value = false;
+    } else {
+      showHotImage.value = true;
+      showColdImage.value = false;
+    }
+
+    // ✅ Update progress when user answers a question
+    _updateProgress();
+  }
+
+  void moveToNextImage() {
+    if (currentImageIndex.value < imageData.length - 1) {
+      currentImageIndex.value++;
+      currentQuestionAttempted.value = false;
+      isCorrect.value = false;
+      clickedButton.value = "";
+      showHotImage.value = false;
+      showColdImage.value = false;
+      imageOpacity.value = 1.0;
+
+      pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+
+      // ✅ Update progress when moving to next image
+      _updateProgress();
+    } else {
+      // ✅ On last image, ensure final progress update and exit
+      _updateProgress();
+      Get.back();
+    }
+  }
+
+  void moveToPreviousImage() {
+    if (currentImageIndex.value > 0) {
+      currentImageIndex.value--;
+      currentQuestionAttempted.value = false;
+      isCorrect.value = false;
+      clickedButton.value = "";
+      showHotImage.value = false;
+      showColdImage.value = false;
+      imageOpacity.value = 1.0;
+
+      pageController.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  // ✅ Simplified exit method
+  void saveProgressAndExit() {
+    _updateProgress(); // ✅ Update progress before exit
+    Get.back();
+  }
+}
+
 class KnobGameScreen extends StatelessWidget {
   final List<KnobGameImage> imageData;
   final int contentId;
@@ -123,8 +264,8 @@ class KnobGameScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final KnobGameController controller = Get.put(
-      KnobGameController(
+    final UpdatedKnobGameController controller = Get.put(
+      UpdatedKnobGameController(
         imageData: imageData,
         contentId: contentId,
         moduleNumber: moduleNumber,
@@ -300,16 +441,16 @@ class KnobGameScreen extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.1),
               child: Text(
-                  "ویکسینز کو آئی ایل آر میں اُس جانب رکھیں جہاں ان کا ذخیرہ کیا جانا ضروری ہے۔ ",
-                  textAlign: TextAlign.center,
-                  style:  TextStyle(
-                    fontFamily: "UrduType",
-                    fontSize: 18,
-                    color: ColorSys.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
+                "ویکسینز کو آئی ایل آر میں اُس جانب رکھیں جہاں ان کا ذخیرہ کیا جانا ضروری ہے۔ ",
+                textAlign: TextAlign.center,
+                style:  TextStyle(
+                  fontFamily: "UrduType",
+                  fontSize: 18,
+                  color: ColorSys.primary,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
+            ),
 
             Spacer(),
             Padding(
@@ -328,8 +469,8 @@ class KnobGameScreen extends StatelessWidget {
                   Obx(
                         () => PlacementButton(
                       isCorrect: controller.isCorrect.value,
-                          title: "Lower Section of ILR",
-                          isClicked: controller.currentQuestionAttempted.value,
+                      title: "Lower Section of ILR",
+                      isClicked: controller.currentQuestionAttempted.value,
                       clickedButtonTitle: controller.clickedButton.value,
                       onPressed: () => controller.checkPlacement(true, "Lower Section of ILR"),
                     ),
@@ -343,7 +484,9 @@ class KnobGameScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Obx(
                     () => CustomActionButton(
-                  title: "Continue",
+                  title: controller.currentImageIndex.value < imageData.length - 1
+                      ? "Continue"
+                      : "Complete", // ✅ Show "Complete" on last image
                   onPressed: controller.currentQuestionAttempted.value
                       ? controller.moveToNextImage
                       : () {},

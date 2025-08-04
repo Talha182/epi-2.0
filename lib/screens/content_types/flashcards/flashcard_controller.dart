@@ -31,6 +31,22 @@ class FlashcardsController extends GetxController {
           curve: Curves.easeInOut,
         );
         isFlipped.value = false;
+
+        // ✅ Update progress as user moves through cards (auto-completes at 100%)
+        _updateProgress();
+      } else {
+        // ✅ User has reached the last card, set progress to 100% (auto-completes)
+        contentController.updateContentProgress(contentId, 100.0);
+
+        // // ✅ Show completion message
+        // Get.snackbar(
+        //   'Congratulations!',
+        //   'You have completed all flashcards!',
+        //   snackPosition: SnackPosition.BOTTOM,
+        //   backgroundColor: Colors.green,
+        //   colorText: Colors.white,
+        //   duration: const Duration(seconds: 2),
+        // );
       }
     }
   }
@@ -42,11 +58,44 @@ class FlashcardsController extends GetxController {
         curve: Curves.easeInOut,
       );
       isFlipped.value = false;
+
+      // ✅ Update progress when going back (auto-handles completion)
+      _updateProgress();
     }
   }
 
   void onCardFlipped() {
     isFlipped.value = true;
+
+    // ✅ Update progress when card is flipped (auto-handles completion)
+    _updateProgress();
+  }
+
+  // ✅ Single method to update progress (auto-completes at 100%)
+  void _updateProgress() {
+    double progressPercentage = ((currentIndex.value + 1) / totalCards) * 100;
+    contentController.updateContentProgress(contentId, progressPercentage);
+    // ✅ No need for separate completion logic - handled automatically!
+  }
+
+  // ✅ Method to jump to a specific card and update progress
+  void jumpToCard(int index) {
+    if (index >= 0 && index < totalCards) {
+      pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+      currentIndex.value = index;
+      isFlipped.value = false;
+      _updateProgress(); // ✅ Auto-handles completion
+    }
+  }
+
+  // ✅ Method to complete all cards (sets progress to 100%)
+  void markAllAsViewed() {
+    currentIndex.value = totalCards - 1;
+    contentController.updateContentProgress(contentId, 100.0); // ✅ Auto-completes
   }
 
   Future<void> toggleBookmark(List<String> images, String title) async {
@@ -66,7 +115,8 @@ class FlashcardsController extends GetxController {
           contentId: contentId,
           type: 'flashcards',
           title: title,
-          data: ContentData(images: images), moduleNumber: "Module 1",
+          data: ContentData(images: images),
+          moduleNumber: "Module 1",
         );
       } catch (e) {
         Get.snackbar('Error', 'Bookmark failed');
@@ -74,16 +124,25 @@ class FlashcardsController extends GetxController {
     }
   }
 
+  // ✅ Simplified method - no need for separate completion tracking
   Future<void> saveProgressAndExit() async {
     double progressPercentage = ((currentIndex.value + 1) / totalCards) * 100;
     int? userId = box.read('userId');
     if (userId == null) return;
 
     double existingProgress = contentController.getContentProgress(contentId);
+
+    // ✅ Only update if new progress is higher (auto-completes at 100%)
     if (progressPercentage > existingProgress) {
       await contentController.updateContentProgress(contentId, progressPercentage);
     }
   }
+
+  // ✅ Method to get current progress percentage
+  double get progressPercentage => ((currentIndex.value + 1) / totalCards) * 100;
+
+  // ✅ Method to check if content is completed
+  bool get isCompleted => contentController.isContentCompleted(contentId);
 
   @override
   void onClose() {

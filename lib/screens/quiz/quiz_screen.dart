@@ -6,11 +6,13 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../models/test_model.dart';
 import 'quiz_controller.dart';
+import 'package:intl/intl.dart' as intl;
 
 class QuizScreen extends StatelessWidget {
   final String title;
   final List<Question> questions;
   final int moduleId;
+  final int testId;
   final String moduleTitle;
   final String testType;
   final QuizController controller = Get.put(QuizController());
@@ -19,10 +21,20 @@ class QuizScreen extends StatelessWidget {
     super.key,
     required this.title,
     required this.questions,
+    required this.testId,
     required this.moduleId,
     required this.moduleTitle,
     required this.testType,
-  });
+  }) {
+    // Initialize the QuizController and call initializeTest
+    final controller = Get.put(QuizController());
+    controller.initializeTest(
+      testId: testId,
+      moduleId: moduleId,
+      testType: testType,
+      totalQuestions: questions.length,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,12 +125,14 @@ class QuizScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
           Text(
             " Q${controller.currentQuestionIndex.value + 1}",
             style: const TextStyle(
               fontFamily: "UrduType",
               fontSize: 14,
               color: Colors.white,
+
             ),
           ),
           SizedBox(height: screenWidth * 0.02),
@@ -131,8 +145,11 @@ class QuizScreen extends StatelessWidget {
                 fontSize: 18,
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
+
               ),
+              textAlign: TextAlign.right,
               textDirection: TextDirection.rtl,
+
             ),
           ),
         ],
@@ -184,6 +201,7 @@ class QuizScreen extends StatelessWidget {
                       fontFamily: "UrduType",
                       fontSize: 16,
                     ),
+                    textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
                   ),
                 ),
@@ -320,17 +338,18 @@ class QuizScreen extends StatelessWidget {
                       ConstrainedBox(
                         constraints:
                             BoxConstraints(maxWidth: screenWidth * 0.6),
-                        child: Text(
-                          question
-                              .options![controller.selectedOptionIndex.value]
-                              .feedback!,
-                          style: TextStyle(
-                            fontFamily: "UrduType",
-                            fontSize: 16,
-                            color: ColorSys.blackText,
-                          ),
-                          softWrap: true,
+
+                      child: Text(
+                      question.options![controller.selectedOptionIndex.value].feedback!,
+                        style: TextStyle(
+                          fontFamily: "UrduType",
+                          fontSize: 16,
+                          color: ColorSys.blackText,
                         ),
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl,
+                        softWrap: true,
+                      ),
                       ),
                     ],
                   ),
@@ -377,4 +396,5 @@ class QuizScreen extends StatelessWidget {
       ),
     );
   }
+
 }

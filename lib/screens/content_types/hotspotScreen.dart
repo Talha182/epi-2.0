@@ -40,6 +40,7 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
   int totalSpots = 0;
   int totalClickedSpots = 0;
   int nextActiveSpot = 0; // Track which spot should be active next
+  bool _hasShownCompletionMessage = false; // ✅ Prevent multiple completion messages
 
   final GlobalKey _hotspotShowcaseKey = GlobalKey();
   Size? _imageSize;
@@ -117,22 +118,21 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
           nextActiveSpot++; // Move to next spot
         }
       });
+
+      // ✅ Update progress after clicking a spot (auto-completes at 100%)
+      _updateProgress();
     }
 
     Get.defaultDialog(
       title: title,
-
       titleStyle: TextStyle(
         fontFamily: "UrduType",
         color: ColorSys.primary,
         fontSize: 20,
-
       ),
-
       content: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(Get.context!).size.height *
-              0.6,
+          maxHeight: MediaQuery.of(Get.context!).size.height * 0.6,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -163,11 +163,33 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
     );
   }
 
-  void showNextImage() async {
-    double progress = getProgress();
+  // ✅ Method to update progress with auto-completion
+  void _updateProgress() {
+    double progressPercentage = getProgress();
+    _contentController.updateContentProgress(widget.contentId, progressPercentage);
 
+    // ✅ Show completion message when reaching 100% (only once)
+    if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
+      _hasShownCompletionMessage = true;
+      _showCompletionMessage();
+    }
+  }
+
+  // ✅ Show completion message
+  void _showCompletionMessage() {
+    Get.snackbar(
+      'Congratulations!',
+      'You have completed all hotspots!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+    );
+  }
+
+  void showNextImage() async {
     if (currentImageIndex < widget.contentData.spotImages!.length - 1) {
-      await _saveProgress(progress); // Just save progress
       setState(() {
         currentImageIndex++;
         clickedSpots.clear();
@@ -175,21 +197,15 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
         nextActiveSpot = 0; // Reset to first spot for new image
         _loadImageSize();
       });
+
+      // ✅ Update progress when moving to next image
+      _updateProgress();
     } else {
-      await _saveProgressAndExit(progress); // Save & exit only on last image
-    }
-  }
-
-  Future<void> _saveProgress(double newProgress) async {
-    int? userId = box.read('userId');
-    if (userId == null) return;
-
-    double existingProgress =
-    _contentController.getContentProgress(widget.contentId);
-
-    if (newProgress > existingProgress) {
-      await _contentController.updateContentProgress(
-          widget.contentId, newProgress);
+      // ✅ On last image, ensure progress is updated before exiting
+      _updateProgress();
+      if (mounted) {
+        Navigator.pop(context);
+      }
     }
   }
 
@@ -200,30 +216,15 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
   }
 
   double getProgress() {
-    return totalSpots == 0 ? 0 : totalClickedSpots / totalSpots * 100;
+    return totalSpots == 0 ? 0 : (totalClickedSpots / totalSpots) * 100;
   }
 
-  Future<void> _saveProgressAndExit(double newProgress) async {
-    int? userId = box.read('userId');
-    if (userId == null) return;
-
-    double existingProgress =
-    _contentController.getContentProgress(widget.contentId);
-
-    if (newProgress > existingProgress) {
-      await _contentController.updateContentProgress(
-          widget.contentId, newProgress);
-    }
-
+  // ✅ Simplified exit handler
+  Future<void> _handleExit() async {
+    _updateProgress(); // Update progress before exit
     if (mounted) {
-      // Check if the widget is still mounted
       Navigator.pop(context);
     }
-  }
-
-  // Call this method before navigating away
-  Future<void> _handleExit() async {
-    await _saveProgressAndExit(getProgress());
   }
 
   @override
@@ -236,8 +237,8 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
     return WillPopScope(
       // Handle back button press
       onWillPop: () async {
-        await _handleExit(); // Save progress and exit
-        return false; // Prevent default back behavior since we handle it
+        _updateProgress(); // ✅ Update progress on back
+        return true; // Allow default back behavior
       },
       child: Scaffold(
         appBar: CustomAppBar(
@@ -246,7 +247,10 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
           showBookmark: true,
           showcaseKeys: [_hotspotShowcaseKey],
           showProfileImage: true,
-          onBackPressed: _handleExit, // Handle custom back button
+          onBackPressed: () {
+            _updateProgress(); // ✅ Update progress on custom back
+            Get.back();
+          },
           onBookmarkPressed: () {
             _bookmarkController.saveBookmark(
               contentId: widget.contentId,
@@ -314,13 +318,13 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
 
                           bool isClicked = clickedSpots.contains(index);
                           bool isActive = index == nextActiveSpot;
-                          bool isUnlocked = index <= nextActiveSpot; // Spot is unlocked if it's been reached
+                          bool isUnlocked = index <= nextActiveSpot;
                           bool isDisabled = index > nextActiveSpot;
 
                           Widget hotspot = GestureDetector(
                             onTap: isUnlocked ? () {
                               togglePopup(index, position.title, position.description);
-                            } : null, // Only allow tapping if unlocked
+                            } : null,
                             child: AnimatedBuilder(
                               animation: _pulseAnimation,
                               builder: (context, child) {
@@ -419,7 +423,9 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
                             vertical: screenHeight * 0.015),
                       ),
                       child: Text(
-                        'Continue',
+                        currentImageIndex < widget.contentData.spotImages!.length - 1
+                            ? 'Continue'
+                            : 'Complete', // ✅ Show "Complete" on last image
                         style: Theme.of(context)
                             .textTheme
                             .bodySmall

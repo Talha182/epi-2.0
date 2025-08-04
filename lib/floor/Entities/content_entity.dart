@@ -19,6 +19,7 @@ class ContentEntity {
   final String description;
   final double progress;
   final String type;
+  final bool isCompleted; // ✅ Added isCompleted field
 
   @ignore
   final ContentData? data; // Ignored in Floor, stored separately
@@ -30,6 +31,7 @@ class ContentEntity {
     required this.description,
     required this.type,
     required this.progress,
+    required this.isCompleted, // ✅ Required parameter
     this.data,
   });
 
@@ -42,6 +44,7 @@ class ContentEntity {
       description: content.description,
       progress: content.progress,
       type: content.type,
+      isCompleted: content.isCompleted, // ✅ Map from Content model
     );
   }
 
@@ -53,6 +56,7 @@ class ContentEntity {
       description: description,
       progress: progress,
       type: type,
+      isCompleted: isCompleted, // ✅ Map to Content model
       data: data,
     );
   }
@@ -92,14 +96,6 @@ class ContentImageEntity {
       {this.id, required this.contentId, required this.imageUrl});
 }
 
-@Entity(tableName: 'content_videos', foreignKeys: [
-  ForeignKey(
-    childColumns: ['contentId'],
-    parentColumns: ['id'],
-    entity: ContentEntity,
-    onDelete: ForeignKeyAction.cascade,
-  )
-])
 @Entity(tableName: 'content_videos', foreignKeys: [
   ForeignKey(
     childColumns: ['contentId'],

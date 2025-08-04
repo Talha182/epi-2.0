@@ -13,6 +13,14 @@ import 'dart:async';
 import '../../models/isometric_game_model.dart';
 import '../../utils/ColorsSys.dart';
 
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'dart:async';
+import 'dart:math';
+import 'dart:ui' as ui;
+import 'package:flutter/services.dart';
+import '../contents/content_controller.dart';
+
 class IsometricGameScreen extends StatefulWidget {
   final List<IsometricGameImage> gameImages;
   final int contentId;
@@ -44,6 +52,10 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
   // Timer for feedback to clean up in dispose
   Timer? _feedbackTimer;
 
+  // ✅ Auto-completion variables
+  final ContentController _contentController = Get.find<ContentController>();
+  bool _hasShownCompletionMessage = false;
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +66,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
     ]);
 
     final prePlacedImages =
-        widget.gameImages.where((image) => image.isPrePlaced).toList();
+    widget.gameImages.where((image) => image.isPrePlaced).toList();
     draggableImages =
         widget.gameImages.where((image) => !image.isPrePlaced).toList();
 
@@ -78,6 +90,57 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
     setState(() {});
   }
 
+  // ✅ Method to calculate progress based on correctly placed items
+  double _calculateProgress() {
+    int totalItems = widget.gameImages.where((image) => !image.isPrePlaced).length;
+    int correctlyPlaced = correctPlacements.values.where((isCorrect) => isCorrect).length;
+    // Subtract pre-placed items from correctly placed count
+    int prePlacedCount = widget.gameImages.where((image) => image.isPrePlaced).length;
+    correctlyPlaced -= prePlacedCount;
+
+    if (totalItems == 0) return 100.0;
+    return (correctlyPlaced / totalItems) * 100;
+  }
+
+  // ✅ Method to update progress with auto-completion
+  void _updateProgress() {
+    double progressPercentage = _calculateProgress();
+    double existingProgress = _contentController.getContentProgress(widget.contentId);
+
+    if (progressPercentage > existingProgress) {
+      _contentController.updateContentProgress(widget.contentId, progressPercentage);
+
+      // ✅ Show completion message when reaching 100% (only once)
+      if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
+        _hasShownCompletionMessage = true;
+        _showCompletionMessage();
+      }
+    }
+  }
+
+  // ✅ Show completion message
+  void _showCompletionMessage() {
+    Get.snackbar(
+      'Congratulations!',
+      'You have completed the isometric game!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+    );
+  }
+
+  // ✅ Handle back button with progress save
+  void _handleBackPressed() {
+    _updateProgress();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    Navigator.of(context).pop();
+  }
+
 // Define shared constants at the top of your widget/file:
   double minDialogWidth = 300.0;
   double maxDialogWidthFactor = 0.8; // 80% of screen width
@@ -99,7 +162,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
       builder: (BuildContext context) {
         return Dialog(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.transparent,
           child: Stack(
             alignment: Alignment.topCenter,
@@ -137,7 +200,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
                                 children: [
                                   TextSpan(
                                     text:
-                                        "This vaccination session is incomplete—\n",
+                                    "This vaccination session is incomplete—\n",
                                     style: appTheme.labelSmall?.copyWith(
                                       color: ColorSys.primary,
                                     ),
@@ -164,7 +227,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
                                   ),
                                   TextSpan(
                                     text:
-                                        "missing items into the diagram. You have 3 attempts, so choose wisely!",
+                                    "missing items into the diagram. You have 3 attempts, so choose wisely!",
                                     style: appTheme.labelSmall?.copyWith(
                                       color: ColorSys.primary,
                                     ),
@@ -229,7 +292,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
         return Dialog(
           backgroundColor: Colors.white,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
@@ -263,8 +326,8 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
                           TextSpan(
                             text: "Careful! You have ",
                             style: appTheme.labelSmall?.copyWith(
-                                  color: ColorSys.primary,
-                                ) ??
+                              color: ColorSys.primary,
+                            ) ??
                                 TextStyle(color: Colors.black),
                           ),
                           TextSpan(
@@ -275,15 +338,15 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
                               )),
                           TextSpan(
                             text:
-                                "attempt${remainingAttempts > 1 ? 's' : ''} left!\n",
+                            "attempt${remainingAttempts > 1 ? 's' : ''} left!\n",
                             style: appTheme.labelSmall?.copyWith(
-                                  color: ColorSys.primary,
-                                ) ??
+                              color: ColorSys.primary,
+                            ) ??
                                 TextStyle(color: Colors.black),
                           ),
                           TextSpan(
                               text:
-                                  "Place the item correctly to avoid losing more attempts.",
+                              "Place the item correctly to avoid losing more attempts.",
                               style: appTheme.labelSmall?.copyWith(
                                 color: ColorSys.primary,
                               )),
@@ -322,7 +385,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
       final imageStream = imageProvider.resolve(ImageConfiguration());
       ImageStreamListener? imageStreamListener;
       imageStreamListener = ImageStreamListener(
-        (ImageInfo info, bool synchronousCall) {
+            (ImageInfo info, bool synchronousCall) {
           completer.complete(info.image);
           imageStream.removeListener(imageStreamListener!);
         },
@@ -356,7 +419,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
           widget.gameImages.where((image) => !image.isPrePlaced).toList();
 
       final prePlacedImages =
-          widget.gameImages.where((image) => image.isPrePlaced).toList();
+      widget.gameImages.where((image) => image.isPrePlaced).toList();
       for (var image in prePlacedImages) {
         final point = image.correctPosition;
         placedImages[point] = image.imageUrl;
@@ -378,7 +441,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
 
   bool isCorrectPosition(Point<int> point, String imagePath) {
     final correctImage = widget.gameImages.firstWhere(
-      (image) => image.imageUrl == imagePath,
+          (image) => image.imageUrl == imagePath,
       orElse: () => IsometricGameImage(
           imageUrl: "", correctPosition: const Point(-1, -1), title: ''),
     );
@@ -392,7 +455,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
       feedbackMessage = message;
       isSuccess = success;
       tileColors[point] =
-          success ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2);
+      success ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2);
     });
 
     _feedbackTimer = Timer(const Duration(seconds: 2), () {
@@ -408,7 +471,7 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
 
   void _placeIconInCorrectPosition(String imagePath) {
     final correctImage = widget.gameImages.firstWhere(
-      (image) => image.imageUrl == imagePath,
+          (image) => image.imageUrl == imagePath,
       orElse: () => IsometricGameImage(
           title: '', imageUrl: "", correctPosition: const Point(-1, -1)),
     );
@@ -426,10 +489,16 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
         selectedImageIndex = draggableImages.length - 1;
       }
     });
+
+    // ✅ Update progress when item is auto-placed
+    _updateProgress();
   }
 
   void _checkGameCompletionAndNavigate() {
     if (draggableImages.isEmpty) {
+      // ✅ Ensure 100% completion before navigation
+      _updateProgress();
+
       SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
         DeviceOrientation.portraitDown,
@@ -437,9 +506,9 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
 
       Future.delayed(const Duration(seconds: 1), () {
         Get.off(() => ResultScreen(
-              xpEarned: 1000,
-              contentId: widget.contentId,
-            ));
+          xpEarned: 1000,
+          contentId: widget.contentId,
+        ));
       });
     }
   }
@@ -475,20 +544,48 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
                       IconButton(
                         icon: Icon(Icons.arrow_back_ios_new_rounded,
                             color: ColorSys.primary),
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: _handleBackPressed, // ✅ Use updated back handler
                       ),
                       Text(
                         "Session Arrangement",
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: ColorSys.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
+                          color: ColorSys.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
-                  Row(
-                    children: [],
-                  ),
+                  // ✅ Add progress indicator
+                  Obx(() {
+                    double progress = _contentController.getContentProgress(widget.contentId);
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: ColorSys.primary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: ColorSys.primary, width: 1),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            progress >= 100.0 ? Icons.check_circle : Icons.pie_chart,
+                            color: ColorSys.primary,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            "${progress.toStringAsFixed(0)}%",
+                            style: TextStyle(
+                              color: ColorSys.primary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                 ],
               ),
             ),
@@ -514,6 +611,37 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
             ),
           ),
           _buildImageCarousel(),
+          // ✅ Add completion status overlay
+          if (draggableImages.isEmpty)
+            Positioned(
+              top: 100,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(Icons.check_circle, color: Colors.white, size: 20),
+                      SizedBox(width: 8),
+                      Text(
+                        'Game Completed! ✨',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -533,13 +661,13 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
             onPressed: draggableImages.isEmpty
                 ? null
                 : () {
-                    setState(() {
-                      selectedImageIndex =
-                          (selectedImageIndex - 1 + draggableImages.length) %
-                              draggableImages.length;
-                      attemptsForCurrentIcon = 0;
-                    });
-                  },
+              setState(() {
+                selectedImageIndex =
+                    (selectedImageIndex - 1 + draggableImages.length) %
+                        draggableImages.length;
+                attemptsForCurrentIcon = 0;
+              });
+            },
           ),
           Stack(
             clipBehavior: Clip.none,
@@ -623,9 +751,9 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
                               child: Center(
                                 child: Text(
                                   draggableImages.isEmpty
-                                      ? "No items"
+                                      ? "All Complete!"
                                       : draggableImages[selectedImageIndex]
-                                          .title,
+                                      .title,
                                   style: Theme.of(context)
                                       .textTheme
                                       .labelSmall
@@ -649,12 +777,12 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
             onPressed: draggableImages.isEmpty
                 ? null
                 : () {
-                    setState(() {
-                      selectedImageIndex =
-                          (selectedImageIndex + 1) % draggableImages.length;
-                      attemptsForCurrentIcon = 0;
-                    });
-                  },
+              setState(() {
+                selectedImageIndex =
+                    (selectedImageIndex + 1) % draggableImages.length;
+                attemptsForCurrentIcon = 0;
+              });
+            },
           ),
         ],
       ),
@@ -710,6 +838,10 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
                       .removeWhere((image) => image.imageUrl == imagePath);
                   showFeedback("Correct placement! ✨", true, point);
                   _moveToNextIconOrEndGame();
+
+                  // ✅ Update progress on correct placement
+                  _updateProgress();
+
                   _checkGameCompletionAndNavigate();
                 } else {
                   // Don't permanently place the image; just show feedback
@@ -735,7 +867,6 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
     );
   }
 }
-
 class IsometricTilePainter extends CustomPainter {
   final double tileSize;
   final bool isHighlighted;

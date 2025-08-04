@@ -10,6 +10,7 @@ import 'Daos/spot_image_dao.dart';
 import 'Daos/user_dao.dart';
 import 'Daos/module_dao.dart';
 import 'Daos/test_dao.dart';
+import 'Entities/user_entity.dart';
 import 'app_database.dart';
 
 class DatabaseService {
@@ -21,10 +22,34 @@ class DatabaseService {
 
   DatabaseService._internal();
 
+
   Future<void> init() async {
     _database = await AppDatabase.getInstance();
+    await _ensureDefaultUser(); // Add this line
   }
 
+  Future<void> _ensureDefaultUser() async {
+    final users = await userDao.findAllUsers();
+    if (users.isEmpty) {
+      final defaultUser = User(
+        name: 'Default User',
+        age: 30,
+        gender: 'Male',
+        imagePath: '',
+        phone: '12',
+        cnic: '12',
+        password: '12',
+        province: 'Default Province',
+        district: 'Default District',
+        tehsil: 'Default Tehsil',
+        unionCouncil: 'Default UC',
+        epiCenter: 'Default EPI Center',
+        education: 'Bachelor',
+        serviceYears: 5,
+      );
+      await userDao.insertUser(defaultUser);
+    }
+  }
   // Accessors for DAOs
   UserDao get userDao => _database.userDao;
   ModuleDao get moduleDao => _database.moduleDao;

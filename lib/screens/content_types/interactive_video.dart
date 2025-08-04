@@ -27,14 +27,14 @@ class InteractiveVideoController extends GetxController {
   RxMap<int, bool?> questionResults = <int, bool?>{}.obs;
   RxInt currentVideoPosition = 0.obs;
   RxInt maxVideoProgressWatched = 0.obs;
-  RxList<InteractiveQuestion> interactiveQuestions =
-      <InteractiveQuestion>[].obs;
+  RxList<InteractiveQuestion> interactiveQuestions = <InteractiveQuestion>[].obs;
 
   final ContentData data;
   final int contentId;
   final box = GetStorage();
   final _contentController = Get.find<ContentController>();
   late bool isFirstVisit;
+  bool _hasShownCompletionMessage = false; // ✅ Prevent multiple completion messages
 
   InteractiveVideoController(this.data, this.contentId) {
     interactiveQuestions.addAll(data.interactiveQuestions ?? []);
@@ -54,6 +54,9 @@ class InteractiveVideoController extends GetxController {
 
           if (position > maxVideoProgressWatched.value) {
             maxVideoProgressWatched.value = position;
+
+            // ✅ Update progress in real-time as video plays
+            _updateProgress();
           }
 
           checkForQuestions();
@@ -77,9 +80,41 @@ class InteractiveVideoController extends GetxController {
     }
   }
 
+  // ✅ Method to update progress with auto-completion
+  void _updateProgress() {
+    int totalDuration = videoController.value.duration.inSeconds;
+    if (totalDuration == 0) return;
+
+    double watchedProgress = maxVideoProgressWatched.value / totalDuration * 100;
+    double existingProgress = _contentController.getContentProgress(contentId);
+
+    if (watchedProgress > existingProgress) {
+      _contentController.updateContentProgress(contentId, watchedProgress);
+
+      // ✅ Show completion message when reaching 100% (only once)
+      if (watchedProgress >= 100.0 && !_hasShownCompletionMessage) {
+        _hasShownCompletionMessage = true;
+        _showCompletionMessage();
+      }
+    }
+  }
+
+  // ✅ Show completion message
+  void _showCompletionMessage() {
+    Get.snackbar(
+      'Congratulations!',
+      'You have completed this video!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+    );
+  }
+
   @override
   void onClose() {
-    _saveProgressAndExit();
+    _updateProgress(); // ✅ Final progress update on exit
     videoController.dispose();
     _controlsTimer?.cancel();
     super.onClose();
@@ -88,7 +123,7 @@ class InteractiveVideoController extends GetxController {
   void checkForQuestions() {
     final currentTime = videoController.value.position.inSeconds;
     final questionToShow = interactiveQuestions.firstWhereOrNull(
-      (q) => q.timestamp == currentTime && questionResults[q.timestamp] == null,
+          (q) => q.timestamp == currentTime && questionResults[q.timestamp] == null,
     );
 
     if (questionToShow != null) {
@@ -104,6 +139,9 @@ class InteractiveVideoController extends GetxController {
     bool isCorrect = selectedIndex == currentQuestion.value!.correctAnswerIndex;
     questionResults[timestamp] = isCorrect;
     isAnswerSelected.value = true;
+
+    // ✅ Update progress when answering questions (engagement bonus)
+    _updateProgress();
   }
 
   void startVideo() {
@@ -113,23 +151,7 @@ class InteractiveVideoController extends GetxController {
     }
   }
 
-  Future<void> _saveProgressAndExit() async {
-    int? userId = box.read('userId');
-    if (userId == null) return;
-
-    int totalDuration = videoController.value.duration.inSeconds;
-    if (totalDuration == 0) return;
-
-    double watchedProgress =
-        maxVideoProgressWatched.value / totalDuration * 100;
-
-    double existingProgress = _contentController.getContentProgress(contentId);
-
-    if (watchedProgress > existingProgress) {
-      await _contentController.updateContentProgress(
-          contentId, watchedProgress);
-    }
-  }
+  // ✅ Removed separate _saveProgressAndExit method - now handled by _updateProgress
 
   void togglePlayPause() {
     if (videoController.value.isPlaying) {
@@ -214,7 +236,7 @@ class InteractiveVideoScreen extends StatelessWidget {
         showBookmark: true,
         showBackButton: true,
         onBackPressed: () async {
-          controller._saveProgressAndExit();
+          controller._updateProgress(); // ✅ Update progress on exit
           Navigator.pop(context);
         },
         onBookmarkPressed: () {
@@ -236,7 +258,7 @@ class InteractiveVideoScreen extends StatelessWidget {
         child: Column(
           children: [
             Obx(
-              () => GestureDetector(
+                  () => GestureDetector(
                 onTap: controller.showControlsTemporarily,
                 child: SizedBox(
                   width: MediaQuery.of(context).size.width,
@@ -245,15 +267,15 @@ class InteractiveVideoScreen extends StatelessWidget {
                     children: [
                       controller.isVideoInitialized.value
                           ? AspectRatio(
-                              aspectRatio:
-                                  controller.videoController.value.aspectRatio,
-                              child: VideoPlayer(controller.videoController),
-                            )
+                        aspectRatio:
+                        controller.videoController.value.aspectRatio,
+                        child: VideoPlayer(controller.videoController),
+                      )
                           : SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.25,
-                              child: const Center(
-                                  child: CircularProgressIndicator()),
-                            ),
+                        height: MediaQuery.of(context).size.height * 0.25,
+                        child: const Center(
+                            child: CircularProgressIndicator()),
+                      ),
                       Obx(() {
                         if (!controller.showControls.value) {
                           return const SizedBox.shrink();
@@ -362,7 +384,7 @@ class InteractiveVideoScreen extends StatelessWidget {
                             final duration = value.duration.inMilliseconds;
                             final position = value.position.inMilliseconds;
                             final progress =
-                                (duration > 0) ? position / duration : 0.0;
+                            (duration > 0) ? position / duration : 0.0;
 
                             return LinearProgressIndicator(
                               value: progress.clamp(0.0, 1.0),
@@ -427,6 +449,18 @@ class InteractiveVideoScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
+                              // ✅ Show checkmark if question was answered
+                              Obx(() {
+                                bool isAnswered = controller.questionResults[question.timestamp] != null;
+                                return isAnswered
+                                    ? Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: 20,
+                                )
+                                    : const SizedBox.shrink();
+                              }),
+                              const SizedBox(width: 10),
                               Text(
                                 "${(question.timestamp ~/ 60)}:${(question.timestamp % 60).toString().padLeft(2, '0')}",
                                 style: Theme.of(context)
@@ -442,7 +476,7 @@ class InteractiveVideoScreen extends StatelessWidget {
                       if (index == 0) {
                         questionTile = CustomShowcase(
                           description:
-                              "Tap this tile to jump to the question's timestamp",
+                          "Tap this tile to jump to the question's timestamp",
                           showcaseKey: firstTileShowcaseKey,
                           isRound: false,
                           imageIndex: 1,
@@ -463,7 +497,7 @@ class InteractiveVideoScreen extends StatelessWidget {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.done) {
                       Future.microtask(
-                          () => showQuestionBottomSheet(context, controller));
+                              () => showQuestionBottomSheet(context, controller));
                     }
                     return const SizedBox.shrink();
                   },
@@ -512,19 +546,19 @@ class InteractiveVideoScreen extends StatelessWidget {
                       const SizedBox(height: 20),
                       ...List.generate(
                         controller.currentQuestion.value!.options.length,
-                        (index) => GestureDetector(
+                            (index) => GestureDetector(
                           onTap: controller.isAnswerSelected.value
                               ? null
                               : () {
-                                  controller.answerQuestion(
-                                      index,
-                                      controller
-                                          .currentQuestion.value!.timestamp);
-                                  setStateDialog(() {
-                                    controller.selectedIndex = index.obs;
-                                    controller.isAnswerSelected.value = true;
-                                  });
-                                },
+                            controller.answerQuestion(
+                                index,
+                                controller
+                                    .currentQuestion.value!.timestamp);
+                            setStateDialog(() {
+                              controller.selectedIndex = index.obs;
+                              controller.isAnswerSelected.value = true;
+                            });
+                          },
                           child: Container(
                             width: double.infinity,
                             margin: const EdgeInsets.symmetric(vertical: 5),
@@ -532,19 +566,19 @@ class InteractiveVideoScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: controller.selectedIndex?.value == index
                                   ? (controller.selectedIndex?.value ==
-                                          controller.currentQuestion.value!
-                                              .correctAnswerIndex
-                                      ? Colors.green
-                                      : Colors.red)
+                                  controller.currentQuestion.value!
+                                      .correctAnswerIndex
+                                  ? Colors.green
+                                  : Colors.red)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: controller.selectedIndex?.value == index
                                     ? (controller.selectedIndex?.value ==
-                                            controller.currentQuestion.value!
-                                                .correctAnswerIndex
-                                        ? Colors.green
-                                        : Colors.red)
+                                    controller.currentQuestion.value!
+                                        .correctAnswerIndex
+                                    ? Colors.green
+                                    : Colors.red)
                                     : ColorSys.primary,
                               ),
                             ),
@@ -563,11 +597,11 @@ class InteractiveVideoScreen extends StatelessWidget {
                         title: "Close",
                         onPressed: controller.isAnswerSelected.value
                             ? () {
-                                controller.currentQuestion.value = null;
-                                Get.back();
-                                controller.videoController.play();
-                                controller.isVideoPlaying.value = true;
-                              }
+                          controller.currentQuestion.value = null;
+                          Get.back();
+                          controller.videoController.play();
+                          controller.isVideoPlaying.value = true;
+                        }
                             : () {},
                       )
                     ],
@@ -606,19 +640,19 @@ class InteractiveVideoScreen extends StatelessWidget {
                       const SizedBox(height: 20),
                       ...List.generate(
                         controller.currentQuestion.value!.options.length,
-                        (index) => GestureDetector(
+                            (index) => GestureDetector(
                           onTap: controller.isAnswerSelected.value
                               ? null
                               : () {
-                                  controller.answerQuestion(
-                                      index,
-                                      controller
-                                          .currentQuestion.value!.timestamp);
-                                  setStateDialog(() {
-                                    controller.selectedIndex = index.obs;
-                                    controller.isAnswerSelected.value = true;
-                                  });
-                                },
+                            controller.answerQuestion(
+                                index,
+                                controller
+                                    .currentQuestion.value!.timestamp);
+                            setStateDialog(() {
+                              controller.selectedIndex = index.obs;
+                              controller.isAnswerSelected.value = true;
+                            });
+                          },
                           child: Container(
                             width: double.infinity,
                             margin: const EdgeInsets.symmetric(vertical: 5),
@@ -626,19 +660,19 @@ class InteractiveVideoScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: controller.selectedIndex?.value == index
                                   ? (controller.selectedIndex?.value ==
-                                          controller.currentQuestion.value!
-                                              .correctAnswerIndex
-                                      ? Colors.green
-                                      : Colors.red)
+                                  controller.currentQuestion.value!
+                                      .correctAnswerIndex
+                                  ? Colors.green
+                                  : Colors.red)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: controller.selectedIndex?.value == index
                                     ? (controller.selectedIndex?.value ==
-                                            controller.currentQuestion.value!
-                                                .correctAnswerIndex
-                                        ? Colors.green
-                                        : Colors.red)
+                                    controller.currentQuestion.value!
+                                        .correctAnswerIndex
+                                    ? Colors.green
+                                    : Colors.red)
                                     : ColorSys.primary,
                               ),
                             ),
@@ -658,11 +692,11 @@ class InteractiveVideoScreen extends StatelessWidget {
                         title: "Close",
                         onPressed: controller.isAnswerSelected.value
                             ? () {
-                                controller.currentQuestion.value = null;
-                                Get.back();
-                                controller.videoController.play();
-                                controller.isVideoPlaying.value = true;
-                              }
+                          controller.currentQuestion.value = null;
+                          Get.back();
+                          controller.videoController.play();
+                          controller.isVideoPlaying.value = true;
+                        }
                             : () {},
                       )
                     ],
@@ -678,7 +712,6 @@ class InteractiveVideoScreen extends StatelessWidget {
     }
   }
 }
-
 class FullscreenVideoPage extends StatelessWidget {
   final InteractiveVideoController controller;
 
@@ -694,8 +727,12 @@ class FullscreenVideoPage extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              SizedBox.expand(
-                child: VideoPlayer(controller.videoController),
+              // ✅ Use AspectRatio to maintain video aspect ratio
+              Center(
+                child: AspectRatio(
+                  aspectRatio: controller.videoController.value.aspectRatio,
+                  child: VideoPlayer(controller.videoController),
+                ),
               ),
               if (controller.showControls.value)
                 Positioned(
@@ -755,6 +792,8 @@ class FullscreenVideoPage extends StatelessWidget {
                         controller.videoController.pause();
                         controller.isVideoPlaying.value = false;
                       }
+                      // ✅ Update progress when exiting fullscreen
+                      controller._updateProgress();
                       Navigator.pop(context);
                     },
                   ),
@@ -774,7 +813,7 @@ class FullscreenVideoPage extends StatelessWidget {
                       value: progress.clamp(0.0, 1.0),
                       backgroundColor: Colors.grey.shade300,
                       valueColor:
-                          AlwaysStoppedAnimation<Color>(ColorSys.primary),
+                      AlwaysStoppedAnimation<Color>(ColorSys.primary),
                       minHeight: 4,
                     );
                   },

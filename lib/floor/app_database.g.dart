@@ -140,7 +140,7 @@ class _$AppDatabase extends AppDatabase {
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `sections` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `moduleId` INTEGER NOT NULL, `title` TEXT NOT NULL, FOREIGN KEY (`moduleId`) REFERENCES `modules` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `contents` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sectionId` INTEGER NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `progress` REAL NOT NULL, `type` TEXT NOT NULL, FOREIGN KEY (`sectionId`) REFERENCES `sections` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
+            'CREATE TABLE IF NOT EXISTS `contents` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sectionId` INTEGER NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `progress` REAL NOT NULL, `type` TEXT NOT NULL, `isCompleted` INTEGER NOT NULL, FOREIGN KEY (`sectionId`) REFERENCES `sections` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `content_data` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `contentId` INTEGER NOT NULL, FOREIGN KEY (`contentId`) REFERENCES `contents` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
         await database.execute(
@@ -166,7 +166,7 @@ class _$AppDatabase extends AppDatabase {
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `options` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `questionId` INTEGER, `text` TEXT, `feedback` TEXT, FOREIGN KEY (`questionId`) REFERENCES `questions` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `user_progress` (`userId` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `contentId` INTEGER NOT NULL, `progress` REAL NOT NULL, FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`moduleId`) REFERENCES `modules` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`contentId`) REFERENCES `contents` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`userId`, `contentId`))');
+            'CREATE TABLE IF NOT EXISTS `user_progress` (`userId` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `itemId` INTEGER NOT NULL, `type` TEXT NOT NULL, `progress` REAL NOT NULL, `isCompleted` INTEGER NOT NULL, FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`moduleId`) REFERENCES `modules` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`userId`, `moduleId`, `itemId`, `type`))');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `user_xp` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `userId` INTEGER NOT NULL, `xpEarned` INTEGER NOT NULL, `totalQuestions` INTEGER NOT NULL, `correctQuestions` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `moduleTitle` TEXT NOT NULL, `testType` TEXT NOT NULL)');
         await database.execute(
@@ -967,7 +967,8 @@ class _$ContentDao extends ContentDao {
                   'title': item.title,
                   'description': item.description,
                   'progress': item.progress,
-                  'type': item.type
+                  'type': item.type,
+                  'isCompleted': item.isCompleted ? 1 : 0
                 }),
         _contentEntityUpdateAdapter = UpdateAdapter(
             database,
@@ -979,7 +980,8 @@ class _$ContentDao extends ContentDao {
                   'title': item.title,
                   'description': item.description,
                   'progress': item.progress,
-                  'type': item.type
+                  'type': item.type,
+                  'isCompleted': item.isCompleted ? 1 : 0
                 }),
         _contentEntityDeletionAdapter = DeletionAdapter(
             database,
@@ -991,7 +993,8 @@ class _$ContentDao extends ContentDao {
                   'title': item.title,
                   'description': item.description,
                   'progress': item.progress,
-                  'type': item.type
+                  'type': item.type,
+                  'isCompleted': item.isCompleted ? 1 : 0
                 });
 
   final sqflite.DatabaseExecutor database;
@@ -1015,7 +1018,8 @@ class _$ContentDao extends ContentDao {
             title: row['title'] as String,
             description: row['description'] as String,
             type: row['type'] as String,
-            progress: row['progress'] as double),
+            progress: row['progress'] as double,
+            isCompleted: (row['isCompleted'] as int) != 0),
         arguments: [contentId]);
   }
 
@@ -1023,7 +1027,7 @@ class _$ContentDao extends ContentDao {
   Future<List<ContentEntity>> getContentsByModuleId(int moduleId) async {
     return _queryAdapter.queryList(
         'SELECT * FROM contents WHERE sectionId IN (SELECT id FROM sections WHERE moduleId = ?1)',
-        mapper: (Map<String, Object?> row) => ContentEntity(id: row['id'] as int, sectionId: row['sectionId'] as int, title: row['title'] as String, description: row['description'] as String, type: row['type'] as String, progress: row['progress'] as double),
+        mapper: (Map<String, Object?> row) => ContentEntity(id: row['id'] as int, sectionId: row['sectionId'] as int, title: row['title'] as String, description: row['description'] as String, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
         arguments: [moduleId]);
   }
 
@@ -1037,7 +1041,8 @@ class _$ContentDao extends ContentDao {
             title: row['title'] as String,
             description: row['description'] as String,
             type: row['type'] as String,
-            progress: row['progress'] as double),
+            progress: row['progress'] as double,
+            isCompleted: (row['isCompleted'] as int) != 0),
         arguments: [sectionId]);
   }
 
@@ -1059,7 +1064,8 @@ class _$ContentDao extends ContentDao {
             title: row['title'] as String,
             description: row['description'] as String,
             type: row['type'] as String,
-            progress: row['progress'] as double),
+            progress: row['progress'] as double,
+            isCompleted: (row['isCompleted'] as int) != 0),
         arguments: [query]);
   }
 
@@ -1509,18 +1515,34 @@ class _$UserProgressDao extends UserProgressDao {
             (UserProgressEntity item) => <String, Object?>{
                   'userId': item.userId,
                   'moduleId': item.moduleId,
-                  'contentId': item.contentId,
-                  'progress': item.progress
+                  'itemId': item.itemId,
+                  'type': item.type,
+                  'progress': item.progress,
+                  'isCompleted': item.isCompleted ? 1 : 0
                 }),
         _userProgressEntityUpdateAdapter = UpdateAdapter(
             database,
             'user_progress',
-            ['userId', 'contentId'],
+            ['userId', 'moduleId', 'itemId', 'type'],
             (UserProgressEntity item) => <String, Object?>{
                   'userId': item.userId,
                   'moduleId': item.moduleId,
-                  'contentId': item.contentId,
-                  'progress': item.progress
+                  'itemId': item.itemId,
+                  'type': item.type,
+                  'progress': item.progress,
+                  'isCompleted': item.isCompleted ? 1 : 0
+                }),
+        _userProgressEntityDeletionAdapter = DeletionAdapter(
+            database,
+            'user_progress',
+            ['userId', 'moduleId', 'itemId', 'type'],
+            (UserProgressEntity item) => <String, Object?>{
+                  'userId': item.userId,
+                  'moduleId': item.moduleId,
+                  'itemId': item.itemId,
+                  'type': item.type,
+                  'progress': item.progress,
+                  'isCompleted': item.isCompleted ? 1 : 0
                 });
 
   final sqflite.DatabaseExecutor database;
@@ -1534,6 +1556,8 @@ class _$UserProgressDao extends UserProgressDao {
 
   final UpdateAdapter<UserProgressEntity> _userProgressEntityUpdateAdapter;
 
+  final DeletionAdapter<UserProgressEntity> _userProgressEntityDeletionAdapter;
+
   @override
   Future<List<UserProgressEntity>> getAllUserProgress(int userId) async {
     return _queryAdapter.queryList(
@@ -1541,8 +1565,10 @@ class _$UserProgressDao extends UserProgressDao {
         mapper: (Map<String, Object?> row) => UserProgressEntity(
             userId: row['userId'] as int,
             moduleId: row['moduleId'] as int,
-            contentId: row['contentId'] as int,
-            progress: row['progress'] as double),
+            itemId: row['itemId'] as int,
+            type: row['type'] as String,
+            progress: row['progress'] as double,
+            isCompleted: (row['isCompleted'] as int) != 0),
         arguments: [userId]);
   }
 
@@ -1556,9 +1582,39 @@ class _$UserProgressDao extends UserProgressDao {
         mapper: (Map<String, Object?> row) => UserProgressEntity(
             userId: row['userId'] as int,
             moduleId: row['moduleId'] as int,
-            contentId: row['contentId'] as int,
-            progress: row['progress'] as double),
+            itemId: row['itemId'] as int,
+            type: row['type'] as String,
+            progress: row['progress'] as double,
+            isCompleted: (row['isCompleted'] as int) != 0),
         arguments: [userId, moduleId]);
+  }
+
+  @override
+  Future<List<UserProgressEntity>> getAllUserContentProgress(int userId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND type = \"content\"',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(
+            userId: row['userId'] as int,
+            moduleId: row['moduleId'] as int,
+            itemId: row['itemId'] as int,
+            type: row['type'] as String,
+            progress: row['progress'] as double,
+            isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId]);
+  }
+
+  @override
+  Future<List<UserProgressEntity>> getAllUserTestProgress(int userId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND type = \"test\"',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(
+            userId: row['userId'] as int,
+            moduleId: row['moduleId'] as int,
+            itemId: row['itemId'] as int,
+            type: row['type'] as String,
+            progress: row['progress'] as double,
+            isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId]);
   }
 
   @override
@@ -1567,25 +1623,86 @@ class _$UserProgressDao extends UserProgressDao {
     int contentId,
   ) async {
     return _queryAdapter.query(
-        'SELECT * FROM user_progress WHERE userId = ?1 AND contentId = ?2',
-        mapper: (Map<String, Object?> row) => UserProgressEntity(
-            userId: row['userId'] as int,
-            moduleId: row['moduleId'] as int,
-            contentId: row['contentId'] as int,
-            progress: row['progress'] as double),
+        'SELECT * FROM user_progress WHERE userId = ?1 AND itemId = ?2 AND type = \"content\"',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(userId: row['userId'] as int, moduleId: row['moduleId'] as int, itemId: row['itemId'] as int, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
         arguments: [userId, contentId]);
+  }
+
+  @override
+  Future<UserProgressEntity?> getUserTestProgress(
+    int userId,
+    int testId,
+  ) async {
+    return _queryAdapter.query(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND itemId = ?2 AND type = \"test\"',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(userId: row['userId'] as int, moduleId: row['moduleId'] as int, itemId: row['itemId'] as int, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId, testId]);
+  }
+
+  @override
+  Future<List<UserProgressEntity>> getCompletedContent(int userId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND type = \"content\" AND isCompleted = 1',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(userId: row['userId'] as int, moduleId: row['moduleId'] as int, itemId: row['itemId'] as int, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId]);
+  }
+
+  @override
+  Future<List<UserProgressEntity>> getCompletedTests(int userId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND type = \"test\" AND isCompleted = 1',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(userId: row['userId'] as int, moduleId: row['moduleId'] as int, itemId: row['itemId'] as int, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId]);
+  }
+
+  @override
+  Future<List<UserProgressEntity>> getCompletedItemsForModule(
+    int userId,
+    int moduleId,
+  ) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND moduleId = ?2 AND isCompleted = 1',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(userId: row['userId'] as int, moduleId: row['moduleId'] as int, itemId: row['itemId'] as int, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId, moduleId]);
+  }
+
+  @override
+  Future<List<UserProgressEntity>> getCompletedContentForModule(
+    int userId,
+    int moduleId,
+  ) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND moduleId = ?2 AND type = \"content\" AND isCompleted = 1',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(userId: row['userId'] as int, moduleId: row['moduleId'] as int, itemId: row['itemId'] as int, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId, moduleId]);
+  }
+
+  @override
+  Future<List<UserProgressEntity>> getCompletedTestsForModule(
+    int userId,
+    int moduleId,
+  ) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM user_progress WHERE userId = ?1 AND moduleId = ?2 AND type = \"test\" AND isCompleted = 1',
+        mapper: (Map<String, Object?> row) => UserProgressEntity(userId: row['userId'] as int, moduleId: row['moduleId'] as int, itemId: row['itemId'] as int, type: row['type'] as String, progress: row['progress'] as double, isCompleted: (row['isCompleted'] as int) != 0),
+        arguments: [userId, moduleId]);
   }
 
   @override
   Future<void> insertUserProgress(UserProgressEntity progress) async {
     await _userProgressEntityInsertionAdapter.insert(
-        progress, OnConflictStrategy.ignore);
+        progress, OnConflictStrategy.replace);
   }
 
   @override
   Future<void> updateUserProgress(UserProgressEntity progress) async {
     await _userProgressEntityUpdateAdapter.update(
         progress, OnConflictStrategy.abort);
+  }
+
+  @override
+  Future<void> deleteUserProgress(UserProgressEntity progress) async {
+    await _userProgressEntityDeletionAdapter.delete(progress);
   }
 }
 

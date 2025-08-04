@@ -36,6 +36,7 @@ class _ComicScreenState extends State<ComicScreen> {
   final BookmarkController _bookmarkController = Get.find<BookmarkController>();
   final box = GetStorage();
   double _currentScale = 1.0; // Track current zoom scale
+  bool _hasShownCompletionMessage = false; // ✅ Prevent multiple completion messages
 
   @override
   void initState() {
@@ -49,18 +50,60 @@ class _ComicScreenState extends State<ComicScreen> {
       double currentScroll = _scrollController.position.pixels;
       double progress = maxScroll > 0 ? currentScroll / maxScroll : 0;
       _progressNotifier.value = progress;
+
+      // ✅ Update progress in real-time (auto-completes at 100%)
+      _updateContentProgress(progress * 100);
     }
   }
 
+  // ✅ Method to update content progress with auto-completion
+  Future<void> _updateContentProgress(double progressPercentage) async {
+    int? userId = box.read('userId');
+    if (userId == null) return;
+
+    double existingProgress = _contentController.getContentProgress(widget.contentId);
+
+    // Only update if new progress is higher
+    if (progressPercentage > existingProgress) {
+      await _contentController.updateContentProgress(widget.contentId, progressPercentage);
+
+      // ✅ Show completion message when reaching 100% (only once)
+      if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
+        _hasShownCompletionMessage = true;
+        // _showCompletionMessage();
+      }
+    }
+  }
+
+  // // ✅ Show completion message
+  // void _showCompletionMessage() {
+  //   Get.snackbar(
+  //     'Congratulations!',
+  //     'You have completed this comic!',
+  //     snackPosition: SnackPosition.BOTTOM,
+  //     backgroundColor: Colors.green,
+  //     colorText: Colors.white,
+  //     duration: const Duration(seconds: 2),
+  //     margin: const EdgeInsets.all(16),
+  //   );
+  // }
+
+  // ✅ Method to mark comic as completed (for automatic completion only)
+  Future<void> _markAsCompleted() async {
+    await _contentController.updateContentProgress(widget.contentId, 100.0);
+    if (!_hasShownCompletionMessage) {
+      _hasShownCompletionMessage = true;
+      // _showCompletionMessage();
+    }
+  }
+
+  // ✅ Simplified save and exit method
   Future<void> _saveProgressAndExit() async {
     double progress = _progressNotifier.value * 100;
-    int? userId = box.read('userId');
-    var existingProgress = await _contentController.dbService.userProgressDao
-        .getUserContentProgress(userId!, widget.contentId);
-    if (existingProgress == null || progress > existingProgress.progress) {
-      await _contentController.updateContentProgress(
-          widget.contentId, progress);
-    }
+
+    // ✅ Update progress one final time before exiting (auto-completes if 100%)
+    await _updateContentProgress(progress);
+
     Get.back();
   }
 
@@ -125,72 +168,76 @@ class _ComicScreenState extends State<ComicScreen> {
                     minWidth: constraints.maxWidth,
                   ),
                   child: Column(
-                    children: widget.images.map((imageUrl) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: FutureBuilder<Size>(
-                          future: _getImageSize(imageUrl),
-                          builder: (context, snapshot) {
-                            if (snapshot.hasError) {
-                              return const SizedBox(
-                                height: 200,
-                                child: Center(child: Text('Error loading image dimensions')),
-                              );
-                            }
-                            if (!snapshot.hasData) {
-                              return const SizedBox(
-                                height: 200,
-                                child: Center(child: CircularProgressIndicator()),
-                              );
-                            }
-                            final imageSize = snapshot.data!;
-                            final aspectRatio = imageSize.width / imageSize.height;
-                            final imageHeight = imageWidth / aspectRatio;
-                            return SizedBox(
-                              width: imageWidth,
-                              height: imageHeight,
-                              child: GestureDetector(
-                                onScaleStart: (_) {
-                                  setState(() => _allowParentScroll = false);
-                                },
-                                onScaleUpdate: (details) {
-                                  setState(() {
-                                    _currentScale = details.scale;
-                                    _allowParentScroll = details.scale <= 1.0 &&
-                                        details.focalPointDelta == Offset.zero;
-                                  });
-                                },
-                                onScaleEnd: (_) {
-                                  setState(() => _allowParentScroll = _currentScale <= 1.0);
-                                },
-                                child: Zoom(
-                                  maxScale: 3.0,
-                                  initScale: 1.0,
-                                  // doubleTapScaleChange: 1.1,
-                                  centerOnScale: true,
-                                  maxZoomWidth: imageWidth,
-                                  maxZoomHeight: imageHeight,
-                                  enableScroll: false,
-                                  child: Image.asset(
-                                    imageUrl,
-                                    fit: BoxFit.contain,
-                                    width: imageWidth,
-                                    height: imageHeight,
-                                    errorBuilder: (context, error, stackTrace) =>
-                                    const Center(child: Text('Error loading image')),
+                    children: [
+                      // Comic images
+                      ...widget.images.map((imageUrl) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: FutureBuilder<Size>(
+                            future: _getImageSize(imageUrl),
+                            builder: (context, snapshot) {
+                              if (snapshot.hasError) {
+                                return const SizedBox(
+                                  height: 200,
+                                  child: Center(child: Text('Error loading image dimensions')),
+                                );
+                              }
+                              if (!snapshot.hasData) {
+                                return const SizedBox(
+                                  height: 200,
+                                  child: Center(child: CircularProgressIndicator()),
+                                );
+                              }
+                              final imageSize = snapshot.data!;
+                              final aspectRatio = imageSize.width / imageSize.height;
+                              final imageHeight = imageWidth / aspectRatio;
+                              return SizedBox(
+                                width: imageWidth,
+                                height: imageHeight,
+                                child: GestureDetector(
+                                  onScaleStart: (_) {
+                                    setState(() => _allowParentScroll = false);
+                                  },
+                                  onScaleUpdate: (details) {
+                                    setState(() {
+                                      _currentScale = details.scale;
+                                      _allowParentScroll = details.scale <= 1.0 &&
+                                          details.focalPointDelta == Offset.zero;
+                                    });
+                                  },
+                                  onScaleEnd: (_) {
+                                    setState(() => _allowParentScroll = _currentScale <= 1.0);
+                                  },
+                                  child: Zoom(
+                                    maxScale: 3.0,
+                                    initScale: 1.0,
+                                    centerOnScale: true,
+                                    maxZoomWidth: imageWidth,
+                                    maxZoomHeight: imageHeight,
+                                    enableScroll: false,
+                                    child: Image.asset(
+                                      imageUrl,
+                                      fit: BoxFit.contain,
+                                      width: imageWidth,
+                                      height: imageHeight,
+                                      errorBuilder: (context, error, stackTrace) =>
+                                      const Center(child: Text('Error loading image')),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    }).toList(),
+                              );
+                            },
+                          ),
+                        );
+                      }).toList(),
+                    ],
                   ),
                 ),
               );
             },
           ),
+
+          // Progress indicator at the top
           Positioned(
             top: 0,
             left: 0,

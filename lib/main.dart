@@ -7,5 +7,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   await DatabaseService().init();
+
   runApp(MyApp());
 }

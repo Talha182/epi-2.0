@@ -1,3 +1,4 @@
+// ✅ Updated ContentScreen using unified ContentTile for both content and tests
 import 'package:epi/screens/content_types/map_game.dart';
 import 'package:epi/screens/content_types/presentation_screen.dart';
 import 'package:epi/utils/ColorsSys.dart';
@@ -26,9 +27,9 @@ class ContentScreen extends StatefulWidget {
 
   const ContentScreen(
       {super.key,
-      required this.moduleId,
-      this.moduleImage,
-      required this.moduleNumber});
+        required this.moduleId,
+        this.moduleImage,
+        required this.moduleNumber});
 
   @override
   State<ContentScreen> createState() => _ContentScreenState();
@@ -41,7 +42,6 @@ class _ContentScreenState extends State<ContentScreen> {
   bool hasCheckedPreAssessment = false;
 
   @override
-  @override
   void initState() {
     super.initState();
     controller = Get.isRegistered<ContentController>()
@@ -52,7 +52,7 @@ class _ContentScreenState extends State<ContentScreen> {
     controller.loadModuleData(widget.moduleId).then((_) {
       Future.delayed(Duration(milliseconds: 200), () {
         final hasShown =
-            moduleController.hasShownPreAssessment(widget.moduleId);
+        moduleController.hasShownPreAssessment(widget.moduleId);
         if (!hasShown) {
           showPreAssessmentPopup(Get.context!);
         }
@@ -152,23 +152,24 @@ class _ContentScreenState extends State<ContentScreen> {
                     ],
                   ),
                   SizedBox(height: screenHeight * 0.02),
-                  // MODULE PRE-TEST
+                  // ✅ MODULE PRE-TEST using unified ContentTile
                   if (module.preTest != null)
                     ContentTile(
                       title: module.preTest!.title!,
-                      showProgress: false,
-                      icon: 'assets/images/video.svg',
+                      itemId: module.preTest!.id!,
+                      itemType: 'test', // ✅ Specify item type
+                      icon: 'assets/images/quiz.svg',
+                      showProgress: true,
                       onTap: () {
                         Get.to(() => QuizScreen(
-                              title: module.preTest!.title!,
-                              questions: module.preTest!.questions!,
-                              moduleId: module.id,
-                              moduleTitle: module.title,
-                              testType: 'pre-test',
-
-                            ));
+                          title: module.preTest!.title!,
+                          questions: module.preTest!.questions!,
+                          moduleId: module.id,
+                          moduleTitle: module.title,
+                          testType: 'pre-test',
+                          testId: module.preTest!.id!,
+                        ));
                       },
-                      contentId: 0,
                     ),
                   SizedBox(height: screenHeight * 0.01),
                   // SECTIONS LIST
@@ -177,7 +178,7 @@ class _ContentScreenState extends State<ContentScreen> {
                     final section = entry.value;
                     return Padding(
                       padding:
-                          EdgeInsets.symmetric(vertical: screenHeight * 0.005),
+                      EdgeInsets.symmetric(vertical: screenHeight * 0.005),
                       child: AnimationLimiter(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,8 +193,7 @@ class _ContentScreenState extends State<ContentScreen> {
                             children: [
                               Padding(
                                 padding: EdgeInsets.only(
-                                    left: screenWidth *
-                                        0.04), // Added extra left padding
+                                    left: screenWidth * 0.04),
                                 child: Text(
                                   '${index.toString().padLeft(2, '0')}. ${section.title}',
                                   style: appTheme.bodyMedium?.copyWith(
@@ -203,11 +203,12 @@ class _ContentScreenState extends State<ContentScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
+                              // ✅ Content items using unified ContentTile
                               ...section.contents.map((content) {
                                 return ContentTile(
-                                  contentId: content
-                                      .id, // Pass content ID for tracking
                                   title: content.title,
+                                  itemId: content.id,
+                                  itemType: 'content', // ✅ Specify item type
                                   icon: getContentIcon(content.type),
                                   showProgress: true,
                                   onTap: () {
@@ -227,21 +228,23 @@ class _ContentScreenState extends State<ContentScreen> {
                       ),
                     );
                   }),
-                  // MODULE POST-TEST
+                  // ✅ MODULE POST-TEST using unified ContentTile
                   if (module.postTest != null)
                     ContentTile(
-                      contentId: 0,
                       title: module.postTest!.title!,
+                      itemId: module.postTest!.id!,
+                      itemType: 'test', // ✅ Specify item type
+                      icon: 'assets/images/quiz.svg',
                       showProgress: true,
-                      icon: 'assets/images/video.svg',
                       onTap: () {
                         Get.to(() => QuizScreen(
-                              title: module.postTest!.title!,
-                              questions: module.postTest!.questions!,
-                              moduleTitle: module.title,
-                              moduleId: module.id,
-                              testType: 'post-test',
-                            ));
+                          title: module.postTest!.title!,
+                          questions: module.postTest!.questions!,
+                          moduleTitle: module.title,
+                          moduleId: module.id,
+                          testType: 'post-test',
+                          testId: module.postTest!.id!,
+                        ));
                       },
                     ),
                 ],
@@ -299,11 +302,11 @@ class _ContentScreenState extends State<ContentScreen> {
       case 'comic':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => ComicScreen(
-                title: title,
-                images: data.images!,
-                contentId: contentId,
-                moduleNumber: moduleNumber,
-              ));
+            title: title,
+            images: data.images!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
         } else {
           Get.snackbar('Error', 'No comic images available');
         }
@@ -311,11 +314,11 @@ class _ContentScreenState extends State<ContentScreen> {
       case 'presentation':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => PresentationScreen(
-                title: title,
-                images: data.images!,
-                contentId: contentId,
-                moduleNumber: moduleNumber,
-              ));
+            title: title,
+            images: data.images!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
         } else {
           Get.snackbar('Error', 'No presentation images available');
         }
@@ -323,11 +326,11 @@ class _ContentScreenState extends State<ContentScreen> {
       case 'flashcards':
         if (data.images != null && data.images!.isNotEmpty) {
           Get.to(() => FlashcardsScreen(
-                title: title,
-                images: data.images!,
-                contentId: contentId,
-                moduleNumber: moduleNumber,
-              ));
+            title: title,
+            images: data.images!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
         } else {
           Get.snackbar('Error', 'No flashcards available');
         }
@@ -335,11 +338,11 @@ class _ContentScreenState extends State<ContentScreen> {
       case 'video':
         if (data.videoUrl != null) {
           Get.to(() => InteractiveVideoScreen(
-                title: title,
-                data: data,
-                contentId: contentId,
-                moduleNumber: moduleNumber,
-              ));
+            title: title,
+            data: data,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+          ));
         } else {
           Get.snackbar('Error', 'No video URL provided');
         }
@@ -358,11 +361,11 @@ class _ContentScreenState extends State<ContentScreen> {
       case 'knobGame':
         if (data.knobGameImages != null && data.knobGameImages!.isNotEmpty) {
           Get.to(() => KnobGameScreen(
-                imageData: data.knobGameImages!,
-                contentId: contentId,
-                moduleNumber: moduleNumber,
-                title: title,
-              ));
+            imageData: data.knobGameImages!,
+            contentId: contentId,
+            moduleNumber: moduleNumber,
+            title: title,
+          ));
         } else {
           Get.snackbar('Error', 'No knob game images available');
         }
@@ -371,9 +374,9 @@ class _ContentScreenState extends State<ContentScreen> {
         if (data.isometricGameImages != null &&
             data.isometricGameImages!.isNotEmpty) {
           Get.to(() => IsometricGameScreen(
-                gameImages: data.isometricGameImages!,
-                contentId: contentId,
-              ));
+            gameImages: data.isometricGameImages!,
+            contentId: contentId,
+          ));
         } else {
           Get.snackbar('Error', 'No isometric game images available');
         }
@@ -404,21 +407,20 @@ class _ContentScreenState extends State<ContentScreen> {
           CustomDialog(
             title: "Pre-Assessment",
             subtitle:
-                "Tick-tock, brain o’clock! Let’s see how much you already know",
+            "Tick-tock, brain o'clock! Let's see how much you already know",
             showButton: true,
             buttonText: "Start the assessment",
             onPressed: () {
-              // ✅ Immediately mark as shown
               moduleController.markPreAssessmentAsShown(widget.moduleId);
 
-              // ✅ Navigate to the quiz
               Get.off(() => QuizScreen(
-                    title: module!.preTest!.title!,
-                    questions: module.preTest!.questions!,
-                    moduleId: module.id,
-                    moduleTitle: module.title,
-                    testType: 'pre-test',
-                  ));
+                title: module!.preTest!.title!,
+                questions: module.preTest!.questions!,
+                moduleId: module.id,
+                moduleTitle: module.title,
+                testType: 'pre-test',
+                testId: module.preTest!.id!,
+              ));
             },
             showImage: true,
           ),

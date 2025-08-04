@@ -17,6 +17,7 @@ import 'dart:ui' as ui;
 import '../../widgets/myCustomButton.dart';
 import 'dart:math' as math;
 
+import '../contents/content_controller.dart';
 class ColdChainGame extends StatefulWidget {
   final String title;
   final int contentId;
@@ -47,6 +48,10 @@ class _ColdChainGameState extends State<ColdChainGame> {
   int? _highlightedPointIndex;
   late List<ui.Image?> loadedImages;
 
+  // ✅ Auto-completion variables
+  final ContentController _contentController = Get.find<ContentController>();
+  bool _hasShownCompletionMessage = false;
+
   bool get allItemsPlaced => availableItems.isEmpty;
 
   @override
@@ -66,6 +71,47 @@ class _ColdChainGameState extends State<ColdChainGame> {
     _loadImages();
   }
 
+  // ✅ Method to update progress with auto-completion
+  void _updateProgress(double progressPercentage) {
+    double existingProgress = _contentController.getContentProgress(
+        widget.contentId);
+
+    if (progressPercentage > existingProgress) {
+      _contentController.updateContentProgress(
+          widget.contentId, progressPercentage);
+
+      // ✅ Show completion message when reaching 100% (only once)
+      if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
+        _hasShownCompletionMessage = true;
+        _showCompletionMessage();
+      }
+    }
+  }
+
+  // ✅ Show completion message
+  void _showCompletionMessage() {
+    Get.snackbar(
+      'Congratulations!',
+      'You have completed the cold chain game!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+    );
+  }
+
+  // ✅ Calculate progress based on correctly placed items
+  double _calculateProgress() {
+    int correctlyPlaced = 0;
+    for (int i = 0; i < droppedItems.length; i++) {
+      if (droppedItems[i] != null && sectionMapping[droppedItems[i]!] == i) {
+        correctlyPlaced++;
+      }
+    }
+    return (correctlyPlaced / widget.gameItems.length) * 100;
+  }
+
   void _calculatePoints(Size size) {
     // Calculate responsive points with y-coordinates shifted lower
     final width = size.width;
@@ -83,12 +129,16 @@ class _ColdChainGameState extends State<ColdChainGame> {
   }
 
   void _showInstructionDialog(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
+    final screenSize = MediaQuery
+        .of(context)
+        .size;
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
     final dialogHeight = screenHeight * 0.3;
     final birdSize = screenWidth * 0.35;
-    final appTheme = Theme.of(context).textTheme;
+    final appTheme = Theme
+        .of(context)
+        .textTheme;
 
     showDialog(
       context: context,
@@ -96,7 +146,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
       builder: (BuildContext context) {
         return Dialog(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.transparent,
           child: Stack(
             alignment: Alignment.topCenter,
@@ -183,13 +233,14 @@ class _ColdChainGameState extends State<ColdChainGame> {
         final imageStream = imageProvider.resolve(ImageConfiguration());
         ImageStreamListener? imageStreamListener;
         imageStreamListener = ImageStreamListener(
-          (ImageInfo info, bool synchronousCall) {
+              (ImageInfo info, bool synchronousCall) {
             completer.complete(info.image);
             imageStream.removeListener(imageStreamListener!);
           },
           onError: (exception, stackTrace) {
             print(
-                'Error loading image ${widget.gameItems[i].imageUrl}: $exception');
+                'Error loading image ${widget.gameItems[i]
+                    .imageUrl}: $exception');
             completer.completeError(exception, stackTrace);
           },
         );
@@ -236,15 +287,23 @@ class _ColdChainGameState extends State<ColdChainGame> {
       availableItems.remove(itemIndex);
       _highlightedPointIndex = null;
     });
+
+    // ✅ Update progress when item is dropped
+    double progress = _calculateProgress();
+    _updateProgress(progress);
   }
 
   void _showAttemptsWarningDialog(BuildContext context, int remainingTries) {
-    final screenSize = MediaQuery.of(context).size;
+    final screenSize = MediaQuery
+        .of(context)
+        .size;
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
     final dialogHeight = screenHeight * 0.3;
     final birdSize = screenWidth * 0.35;
-    final appTheme = Theme.of(context).textTheme;
+    final appTheme = Theme
+        .of(context)
+        .textTheme;
 
     showDialog(
       context: context,
@@ -252,7 +311,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
       builder: (BuildContext context) {
         return Dialog(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.transparent,
           child: Stack(
             alignment: Alignment.topCenter,
@@ -341,7 +400,11 @@ class _ColdChainGameState extends State<ColdChainGame> {
       }
 
       if (allCorrectlyPlaced) {
-        Get.off(() => ResultScreen(
+        // ✅ Update progress to 100% on successful completion
+        _updateProgress(100.0);
+
+        Get.off(() =>
+            ResultScreen(
               xpEarned: 1000,
               contentId: widget.contentId,
             ));
@@ -358,10 +421,19 @@ class _ColdChainGameState extends State<ColdChainGame> {
         }
         availableItems.addAll(itemsToReturn);
 
+        // ✅ Update progress based on correctly placed items after failed attempt
+        double progress = _calculateProgress();
+        _updateProgress(progress);
+
         if (overallTries > 0) {
           _showAttemptsWarningDialog(context, overallTries);
         } else {
-          Get.off(() => ResultScreen(
+          // ✅ Update progress even on failure (partial completion)
+          double finalProgress = _calculateProgress();
+          _updateProgress(finalProgress);
+
+          Get.off(() =>
+              ResultScreen(
                 xpEarned: 0,
                 contentId: widget.contentId,
               ));
@@ -370,9 +442,18 @@ class _ColdChainGameState extends State<ColdChainGame> {
     });
   }
 
+  // ✅ Handle back button with progress save
+  void _handleBackPressed() {
+    double progress = _calculateProgress();
+    _updateProgress(progress);
+    Get.back();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery
+        .of(context)
+        .size;
     final containerHeight = size.height * 0.20;
     final iconContainerSize = size.width * 0.30;
     final draggableAreaHeight = size.height * 0.65;
@@ -385,6 +466,8 @@ class _ColdChainGameState extends State<ColdChainGame> {
         showBackButton: true,
         showBookmark: true,
         title: widget.moduleNumber,
+        onBackPressed: _handleBackPressed,
+        // ✅ Use updated back handler
         onBookmarkPressed: () {
           _bookmarkController.saveBookmark(
             contentId: widget.contentId,
@@ -398,6 +481,59 @@ class _ColdChainGameState extends State<ColdChainGame> {
       body: SafeArea(
         child: Column(
           children: [
+            // ✅ Add progress indicator
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Progress",
+                        style: Theme
+                            .of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(
+                          color: ColorSys.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Obx(() {
+                        double progress = _contentController.getContentProgress(
+                            widget.contentId);
+                        return Text(
+                          "${progress.toStringAsFixed(0)}%",
+                          style: Theme
+                              .of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                            color: ColorSys.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                  SizedBox(height: size.height * 0.005),
+                  Obx(() {
+                    double progress = _contentController.getContentProgress(
+                        widget.contentId);
+                    return LinearProgressIndicator(
+                      value: progress / 100,
+                      backgroundColor: ColorSys.primaryLight,
+                      color: ColorSys.primary,
+                      minHeight: 6,
+                      borderRadius: BorderRadius.circular(10),
+                    );
+                  }),
+                  SizedBox(height: size.height * 0.01),
+                ],
+              ),
+            ),
+
             SizedBox(
               height: containerHeight,
               child: Stack(
@@ -446,7 +582,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
                             width: size.width * 0.005,
                           ),
                           borderRadius:
-                              BorderRadius.circular(size.width * 0.03),
+                          BorderRadius.circular(size.width * 0.03),
                           color: Colors.white,
                         ),
                         child: PageView.builder(
@@ -469,7 +605,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
                                   dragAnchorStrategy:
                                       (draggable, context, position) {
                                     final RenderBox renderObject =
-                                        context.findRenderObject() as RenderBox;
+                                    context.findRenderObject() as RenderBox;
                                     final size = renderObject.size;
                                     return Offset(
                                         size.width / 2, size.height / 2);
@@ -542,7 +678,11 @@ class _ColdChainGameState extends State<ColdChainGame> {
             ),
             SizedBox(height: size.height * 0.03),
             Text("مندرجہ بالا تصویروں کو کولڈ چین کے مطابق ترتیب دیں۔",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(
                     fontFamily: "UrduType", color: ColorSys.primary)),
             Expanded(
               child: Stack(
@@ -595,17 +735,21 @@ class _ColdChainGameState extends State<ColdChainGame> {
                 style: ElevatedButton.styleFrom(
                   minimumSize: Size(double.infinity, size.height * 0.05),
                   backgroundColor:
-                      allItemsPlaced ? ColorSys.primary : Colors.grey,
+                  allItemsPlaced ? ColorSys.primary : Colors.grey,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: Text(
                   'جاری رکھیں',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white,
-                        fontFamily: 'UrduType',
-                      ),
+                  style: Theme
+                      .of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(
+                    color: Colors.white,
+                    fontFamily: 'UrduType',
+                  ),
                 ),
               ),
             ),
@@ -615,7 +759,6 @@ class _ColdChainGameState extends State<ColdChainGame> {
     );
   }
 }
-
 void _showAttemptsWarningDialog(BuildContext context, int remainingAttempts) {
   final screenSize = MediaQuery.of(context).size;
   final screenWidth = screenSize.width;
