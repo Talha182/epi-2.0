@@ -4,7 +4,6 @@ import 'package:epi/models/knob_game_model.dart';
 import 'package:epi/widgets/customAppBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../controllers/knob_game_controller.dart';
 import '../../models/content_model.dart';
 import '../../utils/ColorsSys.dart';
 import '../contents/content_controller.dart';
@@ -109,7 +108,6 @@ class CustomActionButton extends StatelessWidget {
   }
 }
 
-// ✅ Updated KnobGameController with auto-completion logic
 class UpdatedKnobGameController extends GetxController {
   final List<KnobGameImage> imageData;
   final int contentId;
@@ -122,10 +120,11 @@ class UpdatedKnobGameController extends GetxController {
   var clickedButton = "".obs;
   var showHotImage = false.obs;
   var showColdImage = false.obs;
+  var showStarsGif = false.obs; // New variable to control stars GIF visibility
   var imageOpacity = 1.0.obs;
 
   late PageController pageController;
-  bool _hasShownCompletionMessage = false; // ✅ Prevent multiple completion messages
+  bool _hasShownCompletionMessage = false;
 
   UpdatedKnobGameController({
     required this.imageData,
@@ -141,24 +140,21 @@ class UpdatedKnobGameController extends GetxController {
 
   @override
   void onClose() {
-    _updateProgress(); // ✅ Final progress update on exit
+    _updateProgress();
     pageController.dispose();
     super.onClose();
   }
 
-  // ✅ Method to update progress with auto-completion
   void _updateProgress() {
     double progressPercentage = ((currentImageIndex.value + 1) / imageData.length) * 100;
     _contentController.updateContentProgress(contentId, progressPercentage);
 
-    // ✅ Show completion message when reaching 100% (only once)
     if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
       _hasShownCompletionMessage = true;
       _showCompletionMessage();
     }
   }
 
-  // ✅ Show completion message
   void _showCompletionMessage() {
     Get.snackbar(
       'Congratulations!',
@@ -178,25 +174,26 @@ class UpdatedKnobGameController extends GetxController {
     bool correctPlacement = false;
     if (currentImage.vaccineName.toLowerCase().contains('heat sensitive') ||
         currentImage.isHeatSensitive) {
-      correctPlacement = isLowerSection; // Heat sensitive vaccines go to lower section
+      correctPlacement = isLowerSection;
     } else {
-      correctPlacement = !isLowerSection; // Non-heat sensitive vaccines go to upper section
+      correctPlacement = !isLowerSection;
     }
 
     isCorrect.value = correctPlacement;
     currentQuestionAttempted.value = true;
     clickedButton.value = buttonTitle;
 
-    // Show hot/cold image based on correctness
+    // Show stars GIF if correct, hot image if incorrect
     if (correctPlacement) {
-      showColdImage.value = true;
+      showStarsGif.value = true; // Show stars GIF for correct answer
       showHotImage.value = false;
+      showColdImage.value = false;
     } else {
+      showStarsGif.value = false; // Hide stars GIF for incorrect answer
       showHotImage.value = true;
       showColdImage.value = false;
     }
 
-    // ✅ Update progress when user answers a question
     _updateProgress();
   }
 
@@ -208,6 +205,7 @@ class UpdatedKnobGameController extends GetxController {
       clickedButton.value = "";
       showHotImage.value = false;
       showColdImage.value = false;
+      showStarsGif.value = false; // Reset stars GIF
       imageOpacity.value = 1.0;
 
       pageController.nextPage(
@@ -215,10 +213,8 @@ class UpdatedKnobGameController extends GetxController {
         curve: Curves.easeInOut,
       );
 
-      // ✅ Update progress when moving to next image
       _updateProgress();
     } else {
-      // ✅ On last image, ensure final progress update and exit
       _updateProgress();
       Get.back();
     }
@@ -232,6 +228,7 @@ class UpdatedKnobGameController extends GetxController {
       clickedButton.value = "";
       showHotImage.value = false;
       showColdImage.value = false;
+      showStarsGif.value = false; // Reset stars GIF
       imageOpacity.value = 1.0;
 
       pageController.previousPage(
@@ -241,9 +238,8 @@ class UpdatedKnobGameController extends GetxController {
     }
   }
 
-  // ✅ Simplified exit method
   void saveProgressAndExit() {
-    _updateProgress(); // ✅ Update progress before exit
+    _updateProgress();
     Get.back();
   }
 }
@@ -304,7 +300,7 @@ class KnobGameScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: Obx(
-                          () => Text(
+                      () => Text(
                         "${controller.currentImageIndex.value + 1} of ${imageData.length}",
                         style: appTheme.bodySmall?.copyWith(color: ColorSys.primary),
                       ),
@@ -312,9 +308,8 @@ class KnobGameScreen extends StatelessWidget {
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   Obx(
-                        () => LinearProgressIndicator(
-                      value: (controller.currentImageIndex.value + 1) /
-                          imageData.length,
+                    () => LinearProgressIndicator(
+                      value: (controller.currentImageIndex.value + 1) / imageData.length,
                       backgroundColor: ColorSys.primaryLight,
                       color: ColorSys.primary,
                       minHeight: 8,
@@ -361,7 +356,7 @@ class KnobGameScreen extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Obx(
-                                  () => Icon(
+                              () => Icon(
                                 Icons.chevron_left,
                                 size: screenWidth * 0.06,
                                 color: controller.currentImageIndex.value > 0
@@ -379,39 +374,58 @@ class KnobGameScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: ColorSys.primary, width: 2),
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: PageView.builder(
-                              controller: controller.pageController,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: imageData.length,
-                              itemBuilder: (context, index) {
-                                return Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Obx(
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: PageView.builder(
+                                  controller: controller.pageController,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: imageData.length,
+                                  itemBuilder: (context, index) {
+                                    return Padding(
+                                      padding: const EdgeInsets.all(12),
+                                      child: Obx(
                                         () => AnimatedOpacity(
-                                      opacity: controller.imageOpacity.value,
-                                      duration: const Duration(milliseconds: 300),
-                                      child: Image.asset(
-                                        controller.showHotImage.value
-                                            ? imageData[controller.currentImageIndex.value].hotImageUrl
-                                            : controller.showColdImage.value
-                                            ? imageData[controller.currentImageIndex.value].coldImageUrl
-                                            : imageData[controller.currentImageIndex.value].imageUrl,
-                                        fit: BoxFit.contain,
-                                        width: screenWidth * 0.6,
+                                          opacity: controller.imageOpacity.value,
+                                          duration: const Duration(milliseconds: 300),
+                                          child: Image.asset(
+                                            controller.showHotImage.value
+                                                ? imageData[controller.currentImageIndex.value].hotImageUrl
+                                                : controller.showColdImage.value
+                                                    ? imageData[controller.currentImageIndex.value].coldImageUrl
+                                                    : imageData[controller.currentImageIndex.value].imageUrl,
+                                            fit: BoxFit.contain,
+                                            width: screenWidth * 0.6,
+                                          ),
+                                        ),
                                       ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              // Show stars GIF above the image when correct
+                              Obx(
+                                () => Visibility(
+                                  visible: controller.showStarsGif.value,
+                                  child: Positioned(
+                                    top: -30, // Position above the image
+                                    left: 0,
+                                    right: 0,
+                                    child: Image.asset(
+                                      'assets/images/stars.gif',
+                                      height: 50, // Adjust size as needed
+                                      fit: BoxFit.contain,
                                     ),
                                   ),
-                                );
-                              },
-                            ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 15),
                         GestureDetector(
-                          onTap: controller.currentImageIndex.value <
-                              imageData.length - 1
+                          onTap: controller.currentImageIndex.value < imageData.length - 1
                               ? controller.moveToNextImage
                               : null,
                           child: Container(
@@ -421,11 +435,10 @@ class KnobGameScreen extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Obx(
-                                  () => Icon(
+                              () => Icon(
                                 Icons.chevron_right,
                                 size: screenWidth * 0.06,
-                                color: controller.currentImageIndex.value <
-                                    imageData.length - 1
+                                color: controller.currentImageIndex.value < imageData.length - 1
                                     ? ColorSys.primary
                                     : Colors.grey,
                               ),
@@ -443,7 +456,7 @@ class KnobGameScreen extends StatelessWidget {
               child: Text(
                 "ویکسینز کو آئی ایل آر میں اُس جانب رکھیں جہاں ان کا ذخیرہ کیا جانا ضروری ہے۔ ",
                 textAlign: TextAlign.center,
-                style:  TextStyle(
+                style: TextStyle(
                   fontFamily: "UrduType",
                   fontSize: 18,
                   color: ColorSys.primary,
@@ -451,14 +464,13 @@ class KnobGameScreen extends StatelessWidget {
                 ),
               ),
             ),
-
             Spacer(),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Column(
                 children: [
                   Obx(
-                        () => PlacementButton(
+                    () => PlacementButton(
                       title: "Upper Section of ILR",
                       isCorrect: controller.isCorrect.value,
                       isClicked: controller.currentQuestionAttempted.value,
@@ -467,7 +479,7 @@ class KnobGameScreen extends StatelessWidget {
                     ),
                   ),
                   Obx(
-                        () => PlacementButton(
+                    () => PlacementButton(
                       isCorrect: controller.isCorrect.value,
                       title: "Lower Section of ILR",
                       isClicked: controller.currentQuestionAttempted.value,
@@ -478,15 +490,14 @@ class KnobGameScreen extends StatelessWidget {
                 ],
               ),
             ),
-
             const Spacer(),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Obx(
-                    () => CustomActionButton(
+                () => CustomActionButton(
                   title: controller.currentImageIndex.value < imageData.length - 1
                       ? "Continue"
-                      : "Complete", // ✅ Show "Complete" on last image
+                      : "Complete",
                   onPressed: controller.currentQuestionAttempted.value
                       ? controller.moveToNextImage
                       : () {},
