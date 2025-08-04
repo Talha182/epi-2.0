@@ -1,5 +1,6 @@
 import 'package:epi/floor/Daos/bookmark_dao.dart';
 import 'package:epi/floor/Daos/dd_dao.dart';
+import 'package:epi/floor/Daos/notification_dao.dart';
 import 'package:epi/floor/Daos/user_progress_dao.dart';
 import 'package:epi/floor/Daos/user_xp_dao.dart';
 import 'package:epi/floor/Daos/badge_dao.dart';
@@ -132,6 +133,7 @@ class DatabaseService {
   BookmarkDao get bookmarkDao => _database.bookmarkDao;
   BadgeDao get badgeDao => _database.badgeDao;
   UserBadgeDao get userBadgeDao => _database.userBadgeDao;
+  NotificationDao get notificationDao => _database.notificationDao;
 
   // Method to delete all tables (example)
   Future<void> deleteAllTables() async {

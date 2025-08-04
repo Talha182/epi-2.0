@@ -20,16 +20,19 @@ import '../../floor/Entities/user_progress_entity.dart';
 import '../../floor/database_service.dart';
 import '../../floor/Entities/user_badge_entity.dart';
 import '../../floor/Entities/badge_entitiy.dart';
+import '../../services/notification_service.dart';
 
 class ModuleController extends GetxController {
   var modules = <Module>[].obs;
   final box = GetStorage();
   final DatabaseService dbService = DatabaseService();
+  final NotificationService _notificationService = NotificationService();
   final RxMap<int, double> moduleProgressMap = <int, double>{}.obs;
 
   @override
   void onInit() {
     super.onInit();
+    _notificationService.init();
     loadModules();
   }
 
@@ -44,7 +47,6 @@ class ModuleController extends GetxController {
       await saveModulesFromJson();
     }
 
-    // Load module progress after modules are loaded
     await calculateModuleProgress();
   }
 
@@ -64,16 +66,13 @@ class ModuleController extends GetxController {
     for (int i = 0; i < modules.length; i++) {
       Module module = modules[i];
 
-      // Fetch contents and tests for the module
       List<ContentEntity> contentEntities =
           await dbService.contentDao.getContentsByModuleId(module.id);
       List<TestEntity> testEntities = await dbService.testDao.getTestsByModuleId(module.id);
       
-      // Fetch progress for contents and tests
       List<UserProgressEntity> contentProgressList = await dbService.userProgressDao
           .getAllUserProgressForModule(userId!, module.id);
 
-      // Map progress by itemId and type
       Map<String, bool> completionMap = {};
       for (var content in contentEntities) {
         completionMap['content_${content.id}'] = false;
@@ -87,30 +86,34 @@ class ModuleController extends GetxController {
         completionMap[key] = progress.isCompleted;
       }
 
-      // Check if all contents and tests are completed
       bool allCompleted = completionMap.values.every((isCompleted) => isCompleted);
       double averageProgress = allCompleted ? 100.0 : (completionMap.values.where((c) => c).length / completionMap.length * 100.0);
 
-      // Update the database
+      // Check if module was just completed
+      bool wasNotCompleted = moduleProgressMap[module.id] != 100.0;
+      if (allCompleted && wasNotCompleted) {
+        // Trigger notification for module completion
+        await _notificationService.showModuleCompletionNotification(
+          userId: userId,
+          moduleTitle: module.title ?? 'Module ${module.id}',
+          moduleId: module.id,
+        );
+      }
+
       await dbService.moduleDao.updateModule(
         ModuleEntity.fromModule(module).copyWith(progress: averageProgress),
       );
 
-      // Update the observable map for instant UI updates
       moduleProgressMap[module.id] = averageProgress;
-
-      // Update the module object in the list
       modules[i] = module.copyWith(progress: averageProgress);
 
-      // Check if module is not fully completed
       if (averageProgress < 100.0) {
         allModulesCompleted = false;
       }
     }
 
-    // Award Grand Scholar badge if all modules are completed
     if (allModulesCompleted && modules.isNotEmpty) {
-      final badge = await dbService.badgeDao.findBadgeById(6); // Grand Scholar
+      final badge = await dbService.badgeDao.findBadgeById(6);
       if (badge != null) {
         final existingBadge = await dbService.userBadgeDao.findUserBadge(userId!, badge.id);
         if (existingBadge == null) {
@@ -118,11 +121,16 @@ class ModuleController extends GetxController {
             UserBadgeEntity(userId: userId!, badgeId: badge.id),
           );
           Get.snackbar("Badge Awarded!", "You earned the Grand Scholar badge!");
+          await _notificationService.showBadgeNotification(
+            userId: userId!,
+            badgeTitle: badge.title,
+            badgeId: badge.id,
+          );
         }
       }
     }
 
-    modules.refresh(); // Notify UI
+    modules.refresh();
   }
 
   bool hasWatchedIntro(int moduleId) {
@@ -151,34 +159,28 @@ class ModuleController extends GetxController {
       await storeModule(module);
     }
 
-    // Load the stored data
     modules.value = await getModulesFromDatabase();
   }
 
   Future<void> storeModule(Module module) async {
-    // Insert Module
     int moduleId =
         await dbService.moduleDao.insertModule(ModuleEntity.fromModule(module));
 
-    // Insert PreTest if exists
     int? preTestId;
     if (module.preTest != null) {
       preTestId = await insertTest(module.preTest!, moduleId);
     }
 
-    // Insert PostTest if exists
     int? postTestId;
     if (module.postTest != null) {
       postTestId = await insertTest(module.postTest!, moduleId);
     }
 
-    // Update Module with test IDs
     await dbService.moduleDao.updateModule(
       ModuleEntity.fromModule(module)
           .copyWith(preTestId: preTestId, postTestId: postTestId),
     );
 
-    // Insert Sections & Contents
     for (Section section in module.sections) {
       int sectionId = await dbService.sectionDao
           .insertSection(SectionEntity.fromSection(section, moduleId));
@@ -187,7 +189,6 @@ class ModuleController extends GetxController {
         int contentId = await dbService.contentDao
             .insertContent(ContentEntity.fromContent(content, sectionId));
 
-        // Store additional content data like images, videos, etc.
         if (content.data != null) {
           await storeContentData(content.data!, contentId);
         }
@@ -203,7 +204,6 @@ class ModuleController extends GetxController {
       int questionId = await dbService.questionDao
           .insertQuestion(QuestionEntity.fromQuestion(question, testId));
 
-      // Insert all options in batch
       List<OptionEntity> optionEntities = question.options!
           .map((option) => OptionEntity.fromOption(option, questionId))
           .toList();
@@ -217,12 +217,10 @@ class ModuleController extends GetxController {
   }
 
   Future<void> storeContentData(ContentData data, int contentId) async {
-    // Insert ContentDataEntity
     await dbService.contentDataDao.insertContentData(
       ContentDataEntity(contentId: contentId),
     );
 
-    // Insert Multiple Images
     if (data.images != null && data.images!.isNotEmpty) {
       List<ContentImageEntity> imageEntities = data.images!
           .map((imageUrl) =>
@@ -231,14 +229,12 @@ class ModuleController extends GetxController {
       await dbService.contentImageDao.insertImages(imageEntities);
     }
 
-    // Insert Video
     if (data.videoUrl != null) {
       await dbService.contentVideoDao.insertVideo(
         ContentVideoEntity(contentId: contentId, videoUrl: data.videoUrl!),
       );
     }
 
-    // Insert Multiple Interactive Questions
     if (data.interactiveQuestions != null &&
         data.interactiveQuestions!.isNotEmpty) {
       for (var question in data.interactiveQuestions!) {
@@ -251,7 +247,6 @@ class ModuleController extends GetxController {
           ),
         );
 
-        // Insert options for the question
         if (question.options.isNotEmpty) {
           List<InteractiveQuestionOptionEntity> optionEntities =
               question.options
@@ -266,7 +261,6 @@ class ModuleController extends GetxController {
       }
     }
 
-    // Insert Multiple Isometric Game Images
     if (data.isometricGameImages != null &&
         data.isometricGameImages!.isNotEmpty) {
       List<IsometricGameImageEntity> isometricEntities = data
@@ -283,7 +277,6 @@ class ModuleController extends GetxController {
           .insertIsometricGameImages(isometricEntities);
     }
 
-    // Insert Multiple Knob Game Images
     if (data.knobGameImages != null && data.knobGameImages!.isNotEmpty) {
       List<KnobGameImageEntity> knobEntities = data.knobGameImages!
           .map((image) => KnobGameImageEntity(
@@ -297,7 +290,6 @@ class ModuleController extends GetxController {
       await dbService.knobGameImageDao.insertKnobGameImages(knobEntities);
     }
 
-    // Insert Multiple Spot Images and Their Positions
     if (data.spotImages != null && data.spotImages!.isNotEmpty) {
       for (SpotImage spotImage in data.spotImages!) {
         int spotImageId = await dbService.spotImageDao.insertSpotImage(
@@ -319,7 +311,6 @@ class ModuleController extends GetxController {
       }
     }
 
-    // Store Drag and Drop Game Items
     if (data.dragAndDropGameItems != null &&
         data.dragAndDropGameItems!.isNotEmpty) {
       await storeDragAndDropGameItems(data.dragAndDropGameItems!, contentId);
@@ -349,7 +340,6 @@ class ModuleController extends GetxController {
     List<Module> moduleList = [];
 
     for (ModuleEntity moduleEntity in moduleEntities) {
-      // Fetch preTest and postTest
       Test? preTest = await fetchTest(moduleEntity.preTestId);
       Test? postTest = await fetchTest(moduleEntity.postTestId);
 

@@ -116,6 +116,8 @@ class _$AppDatabase extends AppDatabase {
 
   UserBadgeDao? _userBadgeDaoInstance;
 
+  NotificationDao? _notificationDaoInstance;
+
   Future<sqflite.Database> open(
     String path,
     List<Migration> migrations, [
@@ -181,6 +183,8 @@ class _$AppDatabase extends AppDatabase {
             'CREATE TABLE IF NOT EXISTS `badges` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `imagePath` TEXT NOT NULL, `heading` TEXT NOT NULL, `description` TEXT NOT NULL)');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `user_badges` (`userId` INTEGER NOT NULL, `badgeId` INTEGER NOT NULL, FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`badgeId`) REFERENCES `badges` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`userId`, `badgeId`))');
+        await database.execute(
+            'CREATE TABLE IF NOT EXISTS `notifications` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `userId` INTEGER NOT NULL, `title` TEXT NOT NULL, `message` TEXT NOT NULL, `type` TEXT NOT NULL, `action` TEXT, `actionId` INTEGER, `createdAt` INTEGER NOT NULL, FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
         await database.execute(
             'CREATE UNIQUE INDEX `index_bookmarks_moduleId_contentId` ON `bookmarks` (`moduleId`, `contentId`)');
 
@@ -308,6 +312,12 @@ class _$AppDatabase extends AppDatabase {
   @override
   UserBadgeDao get userBadgeDao {
     return _userBadgeDaoInstance ??= _$UserBadgeDao(database, changeListener);
+  }
+
+  @override
+  NotificationDao get notificationDao {
+    return _notificationDaoInstance ??=
+        _$NotificationDao(database, changeListener);
   }
 }
 
@@ -2091,3 +2101,78 @@ class _$UserBadgeDao extends UserBadgeDao {
     await _userBadgeEntityDeletionAdapter.delete(userBadge);
   }
 }
+
+class _$NotificationDao extends NotificationDao {
+  _$NotificationDao(
+    this.database,
+    this.changeListener,
+  )   : _queryAdapter = QueryAdapter(database),
+        _notificationEntityInsertionAdapter = InsertionAdapter(
+            database,
+            'notifications',
+            (NotificationEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'userId': item.userId,
+                  'title': item.title,
+                  'message': item.message,
+                  'type': item.type,
+                  'action': item.action,
+                  'actionId': item.actionId,
+                  'createdAt': _dateTimeConverter.encode(item.createdAt)
+                }),
+        _notificationEntityDeletionAdapter = DeletionAdapter(
+            database,
+            'notifications',
+            ['id'],
+            (NotificationEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'userId': item.userId,
+                  'title': item.title,
+                  'message': item.message,
+                  'type': item.type,
+                  'action': item.action,
+                  'actionId': item.actionId,
+                  'createdAt': _dateTimeConverter.encode(item.createdAt)
+                });
+
+  final sqflite.DatabaseExecutor database;
+
+  final StreamController<String> changeListener;
+
+  final QueryAdapter _queryAdapter;
+
+  final InsertionAdapter<NotificationEntity>
+      _notificationEntityInsertionAdapter;
+
+  final DeletionAdapter<NotificationEntity> _notificationEntityDeletionAdapter;
+
+  @override
+  Future<List<NotificationEntity>> getNotificationsForUser(int userId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM notifications WHERE userId = ?1 ORDER BY createdAt DESC',
+        mapper: (Map<String, Object?> row) => NotificationEntity(
+            id: row['id'] as int?,
+            userId: row['userId'] as int,
+            title: row['title'] as String,
+            message: row['message'] as String,
+            type: row['type'] as String,
+            action: row['action'] as String?,
+            actionId: row['actionId'] as int?,
+            createdAt: _dateTimeConverter.decode(row['createdAt'] as int)),
+        arguments: [userId]);
+  }
+
+  @override
+  Future<void> insertNotification(NotificationEntity notification) async {
+    await _notificationEntityInsertionAdapter.insert(
+        notification, OnConflictStrategy.replace);
+  }
+
+  @override
+  Future<void> deleteNotification(NotificationEntity notification) async {
+    await _notificationEntityDeletionAdapter.delete(notification);
+  }
+}
+
+// ignore_for_file: unused_element
+final _dateTimeConverter = DateTimeConverter();
