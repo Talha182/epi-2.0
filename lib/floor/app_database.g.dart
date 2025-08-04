@@ -94,6 +94,8 @@ class _$AppDatabase extends AppDatabase {
 
   InteractiveQuestionDao? _interactiveQuestionDaoInstance;
 
+  InteractiveQuestionOptionDao? _interactiveQuestionOptionDaoInstance;
+
   IsometricGameImageDao? _isometricGameImageDaoInstance;
 
   KnobGameImageDao? _knobGameImageDaoInstance;
@@ -104,13 +106,15 @@ class _$AppDatabase extends AppDatabase {
 
   UserProgressDao? _userProgressDaoInstance;
 
-  InteractiveQuestionOptionDao? _interactiveQuestionOptionDaoInstance;
-
   UserXPDao? _userXpDaoInstance;
 
   DragAndDropGameItemDao? _dragAndDropGameItemDaoInstance;
 
   BookmarkDao? _bookmarkDaoInstance;
+
+  BadgeDao? _badgeDaoInstance;
+
+  UserBadgeDao? _userBadgeDaoInstance;
 
   Future<sqflite.Database> open(
     String path,
@@ -168,11 +172,15 @@ class _$AppDatabase extends AppDatabase {
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `user_progress` (`userId` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `itemId` INTEGER NOT NULL, `type` TEXT NOT NULL, `progress` REAL NOT NULL, `isCompleted` INTEGER NOT NULL, FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`moduleId`) REFERENCES `modules` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`userId`, `moduleId`, `itemId`, `type`))');
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `user_xp` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `userId` INTEGER NOT NULL, `xpEarned` INTEGER NOT NULL, `totalQuestions` INTEGER NOT NULL, `correctQuestions` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `moduleTitle` TEXT NOT NULL, `testType` TEXT NOT NULL)');
+            'CREATE TABLE IF NOT EXISTS `user_xp` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `userId` INTEGER NOT NULL, `xpEarned` INTEGER NOT NULL, `totalQuestions` INTEGER NOT NULL, `correctQuestions` INTEGER NOT NULL, `moduleId` INTEGER NOT NULL, `moduleTitle` TEXT NOT NULL, `testType` TEXT NOT NULL, `testId` INTEGER NOT NULL)');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `drag_and_drop_game_items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `contentId` INTEGER NOT NULL, `imageUrl` TEXT NOT NULL, `title` TEXT NOT NULL, `correctTileIndex` INTEGER NOT NULL, FOREIGN KEY (`contentId`) REFERENCES `contents` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE)');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `bookmarks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `moduleId` INTEGER NOT NULL, `contentId` INTEGER NOT NULL, `moduleNumber` TEXT NOT NULL, `type` TEXT NOT NULL, `title` TEXT NOT NULL, `dataJson` TEXT NOT NULL)');
+        await database.execute(
+            'CREATE TABLE IF NOT EXISTS `badges` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `imagePath` TEXT NOT NULL, `heading` TEXT NOT NULL, `description` TEXT NOT NULL)');
+        await database.execute(
+            'CREATE TABLE IF NOT EXISTS `user_badges` (`userId` INTEGER NOT NULL, `badgeId` INTEGER NOT NULL, FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`badgeId`) REFERENCES `badges` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`userId`, `badgeId`))');
         await database.execute(
             'CREATE UNIQUE INDEX `index_bookmarks_moduleId_contentId` ON `bookmarks` (`moduleId`, `contentId`)');
 
@@ -242,6 +250,12 @@ class _$AppDatabase extends AppDatabase {
   }
 
   @override
+  InteractiveQuestionOptionDao get interactiveQuestionOptionDao {
+    return _interactiveQuestionOptionDaoInstance ??=
+        _$InteractiveQuestionOptionDao(database, changeListener);
+  }
+
+  @override
   IsometricGameImageDao get isometricGameImageDao {
     return _isometricGameImageDaoInstance ??=
         _$IsometricGameImageDao(database, changeListener);
@@ -271,12 +285,6 @@ class _$AppDatabase extends AppDatabase {
   }
 
   @override
-  InteractiveQuestionOptionDao get interactiveQuestionOptionDao {
-    return _interactiveQuestionOptionDaoInstance ??=
-        _$InteractiveQuestionOptionDao(database, changeListener);
-  }
-
-  @override
   UserXPDao get userXpDao {
     return _userXpDaoInstance ??= _$UserXPDao(database, changeListener);
   }
@@ -290,6 +298,16 @@ class _$AppDatabase extends AppDatabase {
   @override
   BookmarkDao get bookmarkDao {
     return _bookmarkDaoInstance ??= _$BookmarkDao(database, changeListener);
+  }
+
+  @override
+  BadgeDao get badgeDao {
+    return _badgeDaoInstance ??= _$BadgeDao(database, changeListener);
+  }
+
+  @override
+  UserBadgeDao get userBadgeDao {
+    return _userBadgeDaoInstance ??= _$UserBadgeDao(database, changeListener);
   }
 }
 
@@ -1297,6 +1315,49 @@ class _$InteractiveQuestionDao extends InteractiveQuestionDao {
   }
 }
 
+class _$InteractiveQuestionOptionDao extends InteractiveQuestionOptionDao {
+  _$InteractiveQuestionOptionDao(
+    this.database,
+    this.changeListener,
+  )   : _queryAdapter = QueryAdapter(database),
+        _interactiveQuestionOptionEntityInsertionAdapter = InsertionAdapter(
+            database,
+            'interactive_question_options',
+            (InteractiveQuestionOptionEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'questionId': item.questionId,
+                  'optionText': item.optionText
+                });
+
+  final sqflite.DatabaseExecutor database;
+
+  final StreamController<String> changeListener;
+
+  final QueryAdapter _queryAdapter;
+
+  final InsertionAdapter<InteractiveQuestionOptionEntity>
+      _interactiveQuestionOptionEntityInsertionAdapter;
+
+  @override
+  Future<List<InteractiveQuestionOptionEntity>> getOptionsByQuestionId(
+      int questionId) async {
+    return _queryAdapter.queryList(
+        'SELECT * FROM interactive_question_options WHERE questionId = ?1',
+        mapper: (Map<String, Object?> row) => InteractiveQuestionOptionEntity(
+            id: row['id'] as int?,
+            questionId: row['questionId'] as int,
+            optionText: row['optionText'] as String),
+        arguments: [questionId]);
+  }
+
+  @override
+  Future<void> insertOptions(
+      List<InteractiveQuestionOptionEntity> options) async {
+    await _interactiveQuestionOptionEntityInsertionAdapter.insertList(
+        options, OnConflictStrategy.replace);
+  }
+}
+
 class _$IsometricGameImageDao extends IsometricGameImageDao {
   _$IsometricGameImageDao(
     this.database,
@@ -1706,49 +1767,6 @@ class _$UserProgressDao extends UserProgressDao {
   }
 }
 
-class _$InteractiveQuestionOptionDao extends InteractiveQuestionOptionDao {
-  _$InteractiveQuestionOptionDao(
-    this.database,
-    this.changeListener,
-  )   : _queryAdapter = QueryAdapter(database),
-        _interactiveQuestionOptionEntityInsertionAdapter = InsertionAdapter(
-            database,
-            'interactive_question_options',
-            (InteractiveQuestionOptionEntity item) => <String, Object?>{
-                  'id': item.id,
-                  'questionId': item.questionId,
-                  'optionText': item.optionText
-                });
-
-  final sqflite.DatabaseExecutor database;
-
-  final StreamController<String> changeListener;
-
-  final QueryAdapter _queryAdapter;
-
-  final InsertionAdapter<InteractiveQuestionOptionEntity>
-      _interactiveQuestionOptionEntityInsertionAdapter;
-
-  @override
-  Future<List<InteractiveQuestionOptionEntity>> getOptionsByQuestionId(
-      int questionId) async {
-    return _queryAdapter.queryList(
-        'SELECT * FROM interactive_question_options WHERE questionId = ?1',
-        mapper: (Map<String, Object?> row) => InteractiveQuestionOptionEntity(
-            id: row['id'] as int?,
-            questionId: row['questionId'] as int,
-            optionText: row['optionText'] as String),
-        arguments: [questionId]);
-  }
-
-  @override
-  Future<void> insertOptions(
-      List<InteractiveQuestionOptionEntity> options) async {
-    await _interactiveQuestionOptionEntityInsertionAdapter.insertList(
-        options, OnConflictStrategy.replace);
-  }
-}
-
 class _$UserXPDao extends UserXPDao {
   _$UserXPDao(
     this.database,
@@ -1765,7 +1783,8 @@ class _$UserXPDao extends UserXPDao {
                   'correctQuestions': item.correctQuestions,
                   'moduleId': item.moduleId,
                   'moduleTitle': item.moduleTitle,
-                  'testType': item.testType
+                  'testType': item.testType,
+                  'testId': item.testId
                 });
 
   final sqflite.DatabaseExecutor database;
@@ -1787,7 +1806,8 @@ class _$UserXPDao extends UserXPDao {
             moduleTitle: row['moduleTitle'] as String,
             totalQuestions: row['totalQuestions'] as int,
             correctQuestions: row['correctQuestions'] as int,
-            testType: row['testType'] as String),
+            testType: row['testType'] as String,
+            testId: row['testId'] as int),
         arguments: [userId]);
   }
 
@@ -1917,5 +1937,157 @@ class _$BookmarkDao extends BookmarkDao {
   Future<void> insertBookmark(BookmarkEntity bookmark) async {
     await _bookmarkEntityInsertionAdapter.insert(
         bookmark, OnConflictStrategy.replace);
+  }
+}
+
+class _$BadgeDao extends BadgeDao {
+  _$BadgeDao(
+    this.database,
+    this.changeListener,
+  )   : _queryAdapter = QueryAdapter(database),
+        _badgeEntityInsertionAdapter = InsertionAdapter(
+            database,
+            'badges',
+            (BadgeEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'title': item.title,
+                  'imagePath': item.imagePath,
+                  'heading': item.heading,
+                  'description': item.description
+                }),
+        _badgeEntityUpdateAdapter = UpdateAdapter(
+            database,
+            'badges',
+            ['id'],
+            (BadgeEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'title': item.title,
+                  'imagePath': item.imagePath,
+                  'heading': item.heading,
+                  'description': item.description
+                }),
+        _badgeEntityDeletionAdapter = DeletionAdapter(
+            database,
+            'badges',
+            ['id'],
+            (BadgeEntity item) => <String, Object?>{
+                  'id': item.id,
+                  'title': item.title,
+                  'imagePath': item.imagePath,
+                  'heading': item.heading,
+                  'description': item.description
+                });
+
+  final sqflite.DatabaseExecutor database;
+
+  final StreamController<String> changeListener;
+
+  final QueryAdapter _queryAdapter;
+
+  final InsertionAdapter<BadgeEntity> _badgeEntityInsertionAdapter;
+
+  final UpdateAdapter<BadgeEntity> _badgeEntityUpdateAdapter;
+
+  final DeletionAdapter<BadgeEntity> _badgeEntityDeletionAdapter;
+
+  @override
+  Future<List<BadgeEntity>> findAllBadges() async {
+    return _queryAdapter.queryList('SELECT * FROM badges',
+        mapper: (Map<String, Object?> row) => BadgeEntity(
+            id: row['id'] as int,
+            title: row['title'] as String,
+            imagePath: row['imagePath'] as String,
+            heading: row['heading'] as String,
+            description: row['description'] as String));
+  }
+
+  @override
+  Future<BadgeEntity?> findBadgeById(int id) async {
+    return _queryAdapter.query('SELECT * FROM badges WHERE id = ?1',
+        mapper: (Map<String, Object?> row) => BadgeEntity(
+            id: row['id'] as int,
+            title: row['title'] as String,
+            imagePath: row['imagePath'] as String,
+            heading: row['heading'] as String,
+            description: row['description'] as String),
+        arguments: [id]);
+  }
+
+  @override
+  Future<void> insertBadge(BadgeEntity badge) async {
+    await _badgeEntityInsertionAdapter.insert(badge, OnConflictStrategy.abort);
+  }
+
+  @override
+  Future<void> updateBadge(BadgeEntity badge) async {
+    await _badgeEntityUpdateAdapter.update(badge, OnConflictStrategy.abort);
+  }
+
+  @override
+  Future<void> deleteBadge(BadgeEntity badge) async {
+    await _badgeEntityDeletionAdapter.delete(badge);
+  }
+}
+
+class _$UserBadgeDao extends UserBadgeDao {
+  _$UserBadgeDao(
+    this.database,
+    this.changeListener,
+  )   : _queryAdapter = QueryAdapter(database),
+        _userBadgeEntityInsertionAdapter = InsertionAdapter(
+            database,
+            'user_badges',
+            (UserBadgeEntity item) => <String, Object?>{
+                  'userId': item.userId,
+                  'badgeId': item.badgeId
+                }),
+        _userBadgeEntityDeletionAdapter = DeletionAdapter(
+            database,
+            'user_badges',
+            ['userId', 'badgeId'],
+            (UserBadgeEntity item) => <String, Object?>{
+                  'userId': item.userId,
+                  'badgeId': item.badgeId
+                });
+
+  final sqflite.DatabaseExecutor database;
+
+  final StreamController<String> changeListener;
+
+  final QueryAdapter _queryAdapter;
+
+  final InsertionAdapter<UserBadgeEntity> _userBadgeEntityInsertionAdapter;
+
+  final DeletionAdapter<UserBadgeEntity> _userBadgeEntityDeletionAdapter;
+
+  @override
+  Future<List<BadgeEntity>> findBadgesForUser(int userId) async {
+    return _queryAdapter.queryList(
+        'SELECT b.* FROM badges b     INNER JOIN user_badges ub ON b.id = ub.badgeId     WHERE ub.userId = ?1',
+        mapper: (Map<String, Object?> row) => BadgeEntity(id: row['id'] as int, title: row['title'] as String, imagePath: row['imagePath'] as String, heading: row['heading'] as String, description: row['description'] as String),
+        arguments: [userId]);
+  }
+
+  @override
+  Future<UserBadgeEntity?> findUserBadge(
+    int userId,
+    int badgeId,
+  ) async {
+    return _queryAdapter.query(
+        'SELECT * FROM user_badges WHERE userId = ?1 AND badgeId = ?2',
+        mapper: (Map<String, Object?> row) => UserBadgeEntity(
+            userId: row['userId'] as int, badgeId: row['badgeId'] as int),
+        arguments: [userId, badgeId]);
+  }
+
+  @override
+  Future<void> insertUserBadge(UserBadgeEntity userBadge) async {
+    await _userBadgeEntityInsertionAdapter.insert(
+        userBadge, OnConflictStrategy.abort);
+  }
+
+  @override
+  Future<void> deleteUserBadge(UserBadgeEntity userBadge) async {
+    await _userBadgeEntityDeletionAdapter.delete(userBadge);
   }
 }

@@ -1,78 +1,98 @@
+import 'package:epi/floor/Entities/badge_entitiy.dart';
+import 'package:epi/floor/database_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:get/get.dart';
-
+import 'package:get_storage/get_storage.dart';
 import '../../utils/ColorsSys.dart';
 
+class BadgeModel {
+  final String title;
+  final String imagePath;
+  final String heading;
+  final String description;
+
+  BadgeModel(this.title, this.imagePath, this.heading, this.description);
+
+  factory BadgeModel.fromBadgeEntity(BadgeEntity entity) {
+    return BadgeModel(
+      entity.title,
+      entity.imagePath,
+      entity.heading,
+      entity.description,
+    );
+  }
+}
+
 class BadgeScreen extends StatelessWidget {
-  
   BadgeScreen({super.key});
-  final List<BadgeModel> badges = [
-    BadgeModel(
-        "Influencer",
-        "assets/images/influencer.png",
-        "You’re mastering quizzes, keep it going! ",
-        "Awarded for receiving a total of 50 upvotes on multiple forum posts."),
-    BadgeModel(
-        "Curious Bird",
-        "assets/images/curious_bird.png",
-        "Your curiosity is leading the way... ",
-        "Awarded for actively engaging with the app by reading 15 FAQs, clicking on Mithu 15 times for walkthroughs, and liking 10 comments."),
-    BadgeModel(
-        "High Achiever",
-        "assets/images/high_achiever.png",
-        "Wohoo! You’re on the finish line!",
-        "Awarded for scoring 90% or higher on a quiz."),
-    BadgeModel(
-        "Rising Star",
-        "assets/images/rising_star.png",
-        "You’re mastering quizzes, keep it going!",
-        "Awarded for showing improvement in a previously attempted quiz."),
-    BadgeModel(
-        "The Solver",
-        "assets/images/the_solver.png",
-        "Wohoo! You’re on the finish line!",
-        "Awarded for completing a specific number of questions in assessments."),
-    BadgeModel(
-        "Grand Scholar",
-        "assets/images/grand_scholar.png",
-        "Wohoo! You’re on the finish line!",
-        "Awarded for completing all learning modules in the app."),
-  ];
+
+  final DatabaseService databaseService = Get.put(DatabaseService());
+  final GetStorage box = GetStorage();
+
+  Future<List<BadgeModel>> _fetchUserBadges() async {
+    // Get user ID from GetStorage
+    int? userId = box.read('userId');
+    if (userId == null) {
+      // Fallback to default user
+      final users = await databaseService.userDao.findAllUsers();
+      if (users.isEmpty) {
+        throw Exception('No user found in database');
+      }
+      userId = users.first.id;
+    }
+
+    final badges = await databaseService.userBadgeDao.findBadgesForUser(userId!);
+    return badges.map((badge) => BadgeModel.fromBadgeEntity(badge)).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-    return AnimationLimiter(
-      child: GridView.builder(
-        padding: EdgeInsets.only(top: screenHeight * 0.05),
-        itemCount: badges.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, // Two columns
-          childAspectRatio: 1.1, // Adjusted for better spacing
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 8, // Reduced vertical spacing
-        ),
-        itemBuilder: (context, index) {
-          return AnimationConfiguration.staggeredGrid(
-            position: index,
-            duration: const Duration(milliseconds: 375),
-            columnCount: 2, // Matches crossAxisCount
-            child: SlideAnimation(
-              verticalOffset: 50.0,
-              child: FadeInAnimation(
-                child: BadgeWidget(
-                  badge: badges[index],
-                  onTap: () => _showBadgeDialog(badges[index], context),
-                ),
-              ),
+    return FutureBuilder<List<BadgeModel>>(
+      future: _fetchUserBadges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return const Center(child: Text('Error loading badges'));
+        }
+        final badges = snapshot.data ?? [];
+        if (badges.isEmpty) {
+          return const Center(child: Text('No badges earned yet!'));
+        }
+        return AnimationLimiter(
+          child: GridView.builder(
+            padding: EdgeInsets.only(top: screenHeight * 0.05),
+            itemCount: badges.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 1.1,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 8,
             ),
-          );
-        },
-      ),
+            itemBuilder: (context, index) {
+              return AnimationConfiguration.staggeredGrid(
+                position: index,
+                duration: const Duration(milliseconds: 375),
+                columnCount: 2,
+                child: SlideAnimation(
+                  verticalOffset: 50.0,
+                  child: FadeInAnimation(
+                    child: BadgeWidget(
+                      badge: badges[index],
+                      onTap: () => _showBadgeDialog(badges[index], context),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
-
 
   void _showBadgeDialog(BadgeModel badge, BuildContext context) {
     final appTheme = Theme.of(context).textTheme;
@@ -82,19 +102,16 @@ class BadgeScreen extends StatelessWidget {
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.circular(screenWidth * 0.05), // Responsive radius
+          borderRadius: BorderRadius.circular(screenWidth * 0.05),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.05, // Responsive horizontal padding
-            vertical: screenHeight * 0.025, // Responsive vertical padding
+            horizontal: screenWidth * 0.05,
+            vertical: screenHeight * 0.025,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-
-              // Close Button
               Align(
                 alignment: Alignment.topRight,
                 child: GestureDetector(
@@ -102,12 +119,11 @@ class BadgeScreen extends StatelessWidget {
                   child: Icon(
                     Icons.close,
                     color: ColorSys.primary,
-                    size: screenWidth * 0.06, // Responsive icon size
+                    size: screenWidth * 0.06,
                   ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.03), // Responsive spacing
-
+              SizedBox(height: screenHeight * 0.03),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
                 child: Text(
@@ -119,14 +135,12 @@ class BadgeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.025), // Responsive spacing
-              // Badge Image
+              SizedBox(height: screenHeight * 0.025),
               Image.asset(
                 badge.imagePath,
-                height: screenHeight * 0.18, // Responsive image height
+                height: screenHeight * 0.18,
               ),
-              SizedBox(height: screenHeight * 0.015), // Responsive spacing
-              // Badge Title
+              SizedBox(height: screenHeight * 0.015),
               Text(
                 badge.title,
                 style: appTheme.bodyLarge?.copyWith(
@@ -134,8 +148,7 @@ class BadgeScreen extends StatelessWidget {
                   color: ColorSys.primary,
                 ),
               ),
-              SizedBox(height: screenHeight * 0.035), // Responsive spacing
-              // Badge Description
+              SizedBox(height: screenHeight * 0.035),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
                 child: Text(
@@ -146,7 +159,7 @@ class BadgeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.05), // Responsive spacing
+              SizedBox(height: screenHeight * 0.05),
             ],
           ),
         ),
@@ -155,6 +168,7 @@ class BadgeScreen extends StatelessWidget {
     );
   }
 }
+
 class BadgeWidget extends StatelessWidget {
   final BadgeModel badge;
   final VoidCallback onTap;
@@ -176,7 +190,6 @@ class BadgeWidget extends StatelessWidget {
             alignment: Alignment.topCenter,
             clipBehavior: Clip.none,
             children: [
-              // Container (Card)
               Container(
                 height: imageSize - screenWidth * 0.06,
                 width: imageSize * 1.3,
@@ -185,7 +198,6 @@ class BadgeWidget extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-
               Positioned(
                 top: -overlap,
                 child: Image.asset(
@@ -195,27 +207,17 @@ class BadgeWidget extends StatelessWidget {
               ),
             ],
           ),
-
-          SizedBox(height: 8), // Reduced spacing
-
-          // Badge Title (Below the Container)
-          Text(badge.title,
-              textAlign: TextAlign.center,
-              style: appTheme.bodyLarge?.copyWith(
-                  color: ColorSys.primary,
-                  fontWeight: FontWeight.bold) // Responsive font size
-              ),
+          SizedBox(height: 8),
+          Text(
+            badge.title,
+            textAlign: TextAlign.center,
+            style: appTheme.bodyLarge?.copyWith(
+              color: ColorSys.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
   }
-}
-
-class BadgeModel {
-  final String title;
-  final String imagePath;
-  final String heading;
-  final String description;
-
-  BadgeModel(this.title, this.imagePath, this.heading, this.description);
 }

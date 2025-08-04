@@ -1,12 +1,9 @@
 import 'package:epi/utils/ColorsSys.dart';
 import 'package:epi/widgets/customAppBar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import '../../models/test_model.dart';
 import 'quiz_controller.dart';
-import 'package:intl/intl.dart' as intl;
 
 class QuizScreen extends StatelessWidget {
   final String title;
