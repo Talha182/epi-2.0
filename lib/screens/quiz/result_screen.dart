@@ -84,7 +84,7 @@ class ResultScreen extends StatelessWidget {
     final screenHeight = MediaQuery.of(context).size.height;
     final appTheme = Theme.of(context).textTheme;
     final mainContainerHeight = screenHeight * 0.45;
-    final imagePlacement =  - mainContainerHeight * 0.10;
+    final imagePlacement =  - mainContainerHeight * 0.20;
     return Scaffold(
       appBar: CustomAppBar(
         title: "Assessment Result",

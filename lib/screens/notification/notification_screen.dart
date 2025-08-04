@@ -126,7 +126,7 @@ class NotificationScreen extends StatelessWidget {
                                             recognizer: TapGestureRecognizer()
                                               ..onTap = () {
                                                 if (entry.value.type == 'badge') {
-                                                  Get.to(() => AchievementsScreen());
+                                                  Get.to(() => AchievementsScreen(showBackButton: true,));
                                                 } else if (entry.value.type == 'module' || entry.value.type == 'motivational') {
                                                   Get.toNamed('/modules');
                                                 }
@@ -135,7 +135,7 @@ class NotificationScreen extends StatelessWidget {
                                       ],
                                       onTap: () {
                                         if (entry.value.type == 'badge') {
-                                          Get.to(() => AchievementsScreen());
+                                                  Get.to(() => AchievementsScreen(showBackButton: true,));
                                         } else if (entry.value.type == 'module' || entry.value.type == 'motivational') {
                                           Get.toNamed('/modules');
                                         }
@@ -193,7 +193,7 @@ class NotificationScreen extends StatelessWidget {
                                             recognizer: TapGestureRecognizer()
                                               ..onTap = () {
                                                 if (entry.value.type == 'badge') {
-                                                  Get.to(() => AchievementsScreen());
+                                                  Get.to(() => AchievementsScreen(showBackButton: true));
                                                 } else if (entry.value.type == 'module' || entry.value.type == 'motivational') {
                                                   Get.toNamed('/modules');
                                                 }
@@ -202,7 +202,7 @@ class NotificationScreen extends StatelessWidget {
                                       ],
                                       onTap: () {
                                         if (entry.value.type == 'badge') {
-                                          Get.to(() => AchievementsScreen());
+                                                  Get.to(() => AchievementsScreen(showBackButton: true,));
                                         } else if (entry.value.type == 'module' || entry.value.type == 'motivational') {
                                           Get.toNamed('/modules');
                                         }

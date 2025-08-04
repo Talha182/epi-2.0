@@ -36,13 +36,13 @@ class DatabaseService {
     final users = await userDao.findAllUsers();
     if (users.isEmpty) {
       final defaultUser = User(
-        name: 'Default User',
+        name: 'Talha',
         age: 30,
         gender: 'Male',
-        imagePath: '',
-        phone: '12',
+        imagePath: 'assets/images/boy.png',
+        phone: '123',
         cnic: '12',
-        password: '12',
+        password: '123',
         province: 'Default Province',
         district: 'Default District',
         tehsil: 'Default Tehsil',

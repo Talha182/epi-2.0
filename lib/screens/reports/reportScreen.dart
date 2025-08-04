@@ -42,26 +42,31 @@ class ReportScreen extends StatelessWidget {
 
           final userXpList = snapshot.data!;
 
-// Group by moduleId
+          // Group by moduleId
           Map<int, List<UserXP>> moduleMap = {};
           for (var xp in userXpList) {
             moduleMap.putIfAbsent(xp.moduleId, () => []).add(xp);
           }
 
-// Calculate average performance percentage per module
+          // Calculate average performance percentage per module - FIXED
           List<MapEntry<int, double>> moduleAvgList =
               moduleMap.entries.map((entry) {
-            final totalQuestions =
-                entry.value.fold<double>(0, (sum, e) => sum + e.totalQuestions);
-            final correctQuestions = entry.value
-                .fold<double>(0, (sum, e) => sum + e.correctQuestions);
-            final avgPerformance = totalQuestions > 0
-                ? (correctQuestions / totalQuestions) * 100
+            // Calculate individual test percentages first
+            final testPercentages = entry.value.map((xp) {
+              return xp.totalQuestions > 0
+                  ? (xp.correctQuestions / xp.totalQuestions) * 100
+                  : 0.0;
+            }).toList();
+            
+            // Calculate average of all test percentages for this module
+            final avgPerformance = testPercentages.isNotEmpty
+                ? testPercentages.reduce((a, b) => a + b) / testPercentages.length
                 : 0.0;
+            
             return MapEntry(entry.key, avgPerformance);
           }).toList();
 
-// Sort to find best and worst scored modules
+          // Sort to find best and worst scored modules
           moduleAvgList.sort((a, b) => b.value.compareTo(a.value));
 
           String goodScoredModuleTitle = moduleAvgList.isNotEmpty
@@ -72,7 +77,7 @@ class ReportScreen extends StatelessWidget {
               ? moduleMap[moduleAvgList.last.key]!.first.moduleTitle
               : "-";
 
-// Prepare data for chart
+          // Prepare data for chart
           final List<ChartData> chartData = [];
           for (int i = 0; i < moduleAvgList.length; i++) {
             chartData.add(ChartData(i + 1, moduleAvgList[i].value));
@@ -94,7 +99,7 @@ class ReportScreen extends StatelessWidget {
                       color: ColorSys.primary, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  "Let’s review your progress",
+                  "Let's review your progress",
                   style: appTheme.bodySmall?.copyWith(color: ColorSys.primary),
                 ),
                 SizedBox(height: screenHeight * 0.04),
@@ -170,12 +175,14 @@ class ReportScreen extends StatelessWidget {
 
   Widget _buildTestProgress(double screenWidth, double screenHeight,
       UserXP? preTest, UserXP? postTest) {
-    String pre = preTest != null
-        ? "${((preTest.correctQuestions / preTest.totalQuestions) * 100).toInt()}%"
+    // Fixed percentage calculations for pre/post tests
+    String pre = preTest != null && preTest.totalQuestions > 0
+        ? "${((preTest.correctQuestions / preTest.totalQuestions) * 100).round()}%"
         : "-";
-    String post = postTest != null
-        ? "${((postTest.correctQuestions / postTest.totalQuestions) * 100).toInt()}%"
+    String post = postTest != null && postTest.totalQuestions > 0
+        ? "${((postTest.correctQuestions / postTest.totalQuestions) * 100).round()}%"
         : "-";
+    
     return Container(
       padding: EdgeInsets.symmetric(
           vertical: screenHeight * 0.015, horizontal: screenWidth * 0.04),
@@ -254,7 +261,7 @@ class ReportScreen extends StatelessWidget {
                         children: [
                           TextSpan(
                               text:
-                                  "You're a vaccine detective! You’ve cracked the code on every disease and its vaccine—nothing escapes your expertise in "),
+                                  "You're a vaccine detective! You've cracked the code on every disease and its vaccine—nothing escapes your expertise in "),
                           TextSpan(
                             text: goodScoredModuleTitle,
                             style: appTheme.bodySmall?.copyWith(
@@ -272,7 +279,7 @@ class ReportScreen extends StatelessWidget {
                           ),
                           TextSpan(
                               text:
-                                  " Review those steps, and you’ll nail it next time!"),
+                                  " Review those steps, and you'll nail it next time!"),
                         ],
                       ),
                     ),

@@ -6,7 +6,8 @@ import 'badge_screen.dart';
 import 'leaderboard_screen.dart';
 
 class AchievementsScreen extends StatelessWidget {
-  const AchievementsScreen({super.key});
+  final bool? showBackButton;
+  const AchievementsScreen({super.key, this.showBackButton});
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +18,7 @@ class AchievementsScreen extends StatelessWidget {
       appBar: CustomAppBar(
         showNotificationIcon: true,
         showProfileImage: true,
+        showBackButton: showBackButton ?? false,
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
