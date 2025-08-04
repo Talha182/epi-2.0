@@ -230,7 +230,7 @@ class InteractiveVideoScreen extends StatelessWidget {
       });
     }
     return Scaffold(
-      backgroundColor: ColorSys.primaryLight,
+      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: moduleNumber,
         showBookmark: true,
@@ -255,6 +255,7 @@ class InteractiveVideoScreen extends StatelessWidget {
         showcaseKeys: [fullScreenShowcaseKey, firstTileShowcaseKey],
       ),
       body: SafeArea(
+
         child: Column(
           children: [
             Obx(
@@ -558,6 +559,15 @@ class InteractiveVideoScreen extends StatelessWidget {
                               controller.selectedIndex = index.obs;
                               controller.isAnswerSelected.value = true;
                             });
+                            // ✅ Auto-close after 1 second
+                            Future.delayed(const Duration(seconds: 1), () {
+                              if (controller.currentQuestion.value != null) {
+                                controller.currentQuestion.value = null;
+                                Get.back();
+                                controller.videoController.play();
+                                controller.isVideoPlaying.value = true;
+                              }
+                            });
                           },
                           child: Container(
                             width: double.infinity,
@@ -592,18 +602,7 @@ class InteractiveVideoScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 15),
-                      MyCustomButton(
-                        title: "Close",
-                        onPressed: controller.isAnswerSelected.value
-                            ? () {
-                          controller.currentQuestion.value = null;
-                          Get.back();
-                          controller.videoController.play();
-                          controller.isVideoPlaying.value = true;
-                        }
-                            : () {},
-                      )
+                      // ✅ Removed Close button
                     ],
                   ),
                 );
@@ -652,6 +651,15 @@ class InteractiveVideoScreen extends StatelessWidget {
                               controller.selectedIndex = index.obs;
                               controller.isAnswerSelected.value = true;
                             });
+                            // ✅ Auto-close after 1 second
+                            Future.delayed(const Duration(seconds: 1), () {
+                              if (controller.currentQuestion.value != null) {
+                                controller.currentQuestion.value = null;
+                                Get.back();
+                                controller.videoController.play();
+                                controller.isVideoPlaying.value = true;
+                              }
+                            });
                           },
                           child: Container(
                             width: double.infinity,
@@ -687,18 +695,7 @@ class InteractiveVideoScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 15),
-                      MyCustomButton(
-                        title: "Close",
-                        onPressed: controller.isAnswerSelected.value
-                            ? () {
-                          controller.currentQuestion.value = null;
-                          Get.back();
-                          controller.videoController.play();
-                          controller.isVideoPlaying.value = true;
-                        }
-                            : () {},
-                      )
+                      // ✅ Removed Close button
                     ],
                   ),
                 ),
