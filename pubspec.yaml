@@ -101,7 +101,7 @@ flutter:
   fonts:
     - family: UrduType
       fonts:
-        - asset: assets/fonts/lhw.ttf
+        - asset: assets/fonts/urdu.ttf
 
     - family: noto
       fonts:

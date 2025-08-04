@@ -88,7 +88,7 @@ class QuizScreen extends StatelessWidget {
             "${controller.currentQuestionIndex.value + 1} of ${questions.length}",
             style: TextStyle(
               fontFamily: "UrduType",
-              fontSize: 14,
+              fontSize: 10,
               fontWeight: FontWeight.bold,
               color: ColorSys.textGrey,
             ),
@@ -142,8 +142,9 @@ class QuizScreen extends StatelessWidget {
               " ${question.question}",
               style: const TextStyle(
                 fontFamily: "UrduType",
-                fontSize: 18,
+                fontSize: 14,
                 color: Colors.white,
+                height: 2,
                 fontWeight: FontWeight.bold,
 
               ),
@@ -152,6 +153,8 @@ class QuizScreen extends StatelessWidget {
 
             ),
           ),
+          SizedBox(height: screenWidth * 0.02),
+
         ],
       ),
     );
@@ -199,7 +202,7 @@ class QuizScreen extends StatelessWidget {
                     option.text!,
                     style: const TextStyle(
                       fontFamily: "UrduType",
-                      fontSize: 16,
+                      fontSize: 12,
                     ),
                     textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
@@ -326,6 +329,7 @@ class QuizScreen extends StatelessWidget {
                                 .titleLarge
                                 ?.copyWith(
                                   fontFamily: "UrduType",
+                                  fontSize: 14,
                                   color: controller.isCorrect.value
                                       ? Colors.green
                                       : Colors.red,
@@ -336,20 +340,19 @@ class QuizScreen extends StatelessWidget {
                       ),
                       SizedBox(height: screenWidth * 0.025),
                       ConstrainedBox(
-                        constraints:
-                            BoxConstraints(maxWidth: screenWidth * 0.6),
-
-                      child: Text(
-                      question.options![controller.selectedOptionIndex.value].feedback!,
-                        style: TextStyle(
-                          fontFamily: "UrduType",
-                          fontSize: 16,
-                          color: ColorSys.blackText,
+                        constraints: BoxConstraints(maxWidth: screenWidth * 0.6),
+                        child: Text(
+                          question.options![controller.selectedOptionIndex.value].feedback!,
+                          style: TextStyle(
+                            fontFamily: "UrduType",
+                            fontSize: 14,
+                            color: ColorSys.blackText,
+                            height: 1.5, // ✅ Added line height
+                          ),
+                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.rtl,
+                          softWrap: true,
                         ),
-                        textAlign: TextAlign.right,
-                        textDirection: TextDirection.rtl,
-                        softWrap: true,
-                      ),
                       ),
                     ],
                   ),

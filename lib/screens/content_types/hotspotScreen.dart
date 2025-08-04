@@ -1,5 +1,3 @@
-// ignore_for_file: library_private_types_in_public_api, deprecated_member_use, avoid_print, file_names
-
 import 'dart:async';
 
 import 'package:epi/controllers/bookmark_controller.dart';
@@ -19,19 +17,19 @@ class HotspotScreen extends StatefulWidget {
   final String moduleNumber;
   final String title;
 
-  const HotspotScreen({
-    super.key,
-    required this.contentData,
-    required this.contentId,
-    required this.moduleNumber,
-    required this.title
-  });
+  const HotspotScreen(
+      {super.key,
+      required this.contentData,
+      required this.contentId,
+      required this.moduleNumber,
+      required this.title});
 
   @override
   _HotspotScreenState createState() => _HotspotScreenState();
 }
 
-class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateMixin {
+class _HotspotScreenState extends State<HotspotScreen>
+    with TickerProviderStateMixin {
   final _contentController = Get.find<ContentController>();
   final box = GetStorage();
   int? selectedSpotIndex;
@@ -39,14 +37,15 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
   Set<int> clickedSpots = {};
   int totalSpots = 0;
   int totalClickedSpots = 0;
-  int nextActiveSpot = 0; // Track which spot should be active next
-  bool _hasShownCompletionMessage = false; // ✅ Prevent multiple completion messages
+  int? pulsingSpotIndex; // ✅ Track which spot should pulse
+  bool _hasShownCompletionMessage =
+      false; // ✅ Prevent multiple completion messages
 
   final GlobalKey _hotspotShowcaseKey = GlobalKey();
   Size? _imageSize;
   final GlobalKey _imageKey = GlobalKey();
 
-  // Animation controller for pulsing effect
+// Animation controller for pulsing effect
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
@@ -56,7 +55,10 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
     totalSpots = widget.contentData.spotImages!
         .fold(0, (sum, img) => sum + img.positions.length);
 
-    // Initialize pulse animation
+// ✅ Initialize pulsingSpotIndex to the first unclicked spot
+    pulsingSpotIndex = 0;
+
+// Initialize pulse animation
     _pulseController = AnimationController(
       duration: const Duration(seconds: 1),
       vsync: this,
@@ -70,7 +72,7 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
       curve: Curves.easeInOut,
     ));
 
-    // Start pulsing animation
+// Start pulsing animation
     _pulseController.repeat(reverse: true);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -86,12 +88,12 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
 
   void _loadImageSize() async {
     final imageProvider =
-    AssetImage(widget.contentData.spotImages![currentImageIndex].imageUrl);
+        AssetImage(widget.contentData.spotImages![currentImageIndex].imageUrl);
     final completer = Completer<Size>();
     final imageStream = imageProvider.resolve(ImageConfiguration());
     ImageStreamListener? imageStreamListener;
     imageStreamListener = ImageStreamListener(
-          (ImageInfo info, bool synchronousCall) {
+      (ImageInfo info, bool synchronousCall) {
         completer.complete(
             Size(info.image.width.toDouble(), info.image.height.toDouble()));
         imageStream.removeListener(imageStreamListener!);
@@ -102,80 +104,108 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
     setState(() {});
   }
 
-  void togglePopup(int index, String title, String description) {
-    // Only allow clicking if this spot is unlocked (either active or already clicked)
-    if (index > nextActiveSpot) {
-      return;
-    }
+// ✅ Update pulsing spot to the next unclicked spot
+  void _updatePulsingSpot() {
+    setState(() {
+// Find the next unclicked spot
+      pulsingSpotIndex = null;
+      for (int i = 0;
+          i <
+              widget
+                  .contentData.spotImages![currentImageIndex].positions.length;
+          i++) {
+        if (!clickedSpots.contains(i)) {
+          pulsingSpotIndex = i;
+          break;
+        }
+      }
+    });
+  }
 
-    // If this is a new spot being clicked for the first time
+  void togglePopup(int index, String title, String description) {
     if (!clickedSpots.contains(index)) {
       setState(() {
         clickedSpots.add(index);
         totalClickedSpots++;
-        // Only increment nextActiveSpot if this was the active spot
-        if (index == nextActiveSpot) {
-          nextActiveSpot++; // Move to next spot
-        }
       });
 
-      // ✅ Update progress after clicking a spot (auto-completes at 100%)
+// ✅ Update pulsing spot after clicking
+      _updatePulsingSpot();
+
+// ✅ Update progress after clicking a spot (auto-completes at 100%)
       _updateProgress();
     }
-
-    Get.defaultDialog(
-      title: title,
-      titleStyle: TextStyle(
-        fontFamily: "UrduType",
-        color: ColorSys.primary,
-        fontSize: 20,
-      ),
-      content: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(Get.context!).size.height * 0.6,
+Get.dialog(
+  AlertDialog(
+    title: Center(
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Text(
+          title,
+          style: TextStyle(
+            fontFamily: "UrduType",
+            color: ColorSys.primary,
+            fontSize: 16,
+          ),
+          textAlign: TextAlign.center,
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Text(
-                  description,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(fontSize: 18, fontFamily: "UrduType"),
+      ),
+    ),
+    content: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(Get.context!).size.height * 0.6,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Text(
+                description,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontFamily: "UrduType",
+                  height: 2,
                 ),
               ),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: MyCustomButton(
-                    title: "Close",
-                    onPressed: () {
-                      Get.back();
-                    }),
-              )
-            ],
-          ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: MyCustomButton(
+                title: "Close",
+                onPressed: () {
+                  Get.back();
+                },
+              ),
+            ),
+          ],
         ),
       ),
-      barrierDismissible: false,
-    );
+    ),
+    actionsPadding: EdgeInsets.zero,
+  ),
+  barrierDismissible: false,
+);
+
   }
 
-  // ✅ Method to update progress with auto-completion
+// ✅ Method to update progress with auto-completion
   void _updateProgress() {
     double progressPercentage = getProgress();
-    _contentController.updateContentProgress(widget.contentId, progressPercentage);
+    _contentController.updateContentProgress(
+        widget.contentId, progressPercentage);
 
-    // ✅ Show completion message when reaching 100% (only once)
+// ✅ Show completion message when reaching 100% (only once)
     if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
       _hasShownCompletionMessage = true;
       _showCompletionMessage();
     }
   }
 
-  // ✅ Show completion message
+// ✅ Show completion message
   void _showCompletionMessage() {
     Get.snackbar(
       'Congratulations!',
@@ -194,14 +224,14 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
         currentImageIndex++;
         clickedSpots.clear();
         selectedSpotIndex = null;
-        nextActiveSpot = 0; // Reset to first spot for new image
+        pulsingSpotIndex = 0; // ✅ Reset to first spot for new image
         _loadImageSize();
       });
 
-      // ✅ Update progress when moving to next image
+// ✅ Update progress when moving to next image
       _updateProgress();
     } else {
-      // ✅ On last image, ensure progress is updated before exiting
+// ✅ On last image, ensure progress is updated before exiting
       _updateProgress();
       if (mounted) {
         Navigator.pop(context);
@@ -219,7 +249,7 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
     return totalSpots == 0 ? 0 : (totalClickedSpots / totalSpots) * 100;
   }
 
-  // ✅ Simplified exit handler
+// ✅ Simplified exit handler
   Future<void> _handleExit() async {
     _updateProgress(); // Update progress before exit
     if (mounted) {
@@ -235,7 +265,7 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
     final BookmarkController _bookmarkController = Get.find();
 
     return WillPopScope(
-      // Handle back button press
+// Handle back button press
       onWillPop: () async {
         _updateProgress(); // ✅ Update progress on back
         return true; // Allow default back behavior
@@ -317,18 +347,19 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
                               renderedSize.height;
 
                           bool isClicked = clickedSpots.contains(index);
-                          bool isActive = index == nextActiveSpot;
-                          bool isUnlocked = index <= nextActiveSpot;
-                          bool isDisabled = index > nextActiveSpot;
+                          bool isPulsing = index == pulsingSpotIndex;
 
                           Widget hotspot = GestureDetector(
-                            onTap: isUnlocked ? () {
-                              togglePopup(index, position.title, position.description);
-                            } : null,
+                            onTap: () {
+                              togglePopup(
+                                  index, position.title, position.description);
+                            },
                             child: AnimatedBuilder(
                               animation: _pulseAnimation,
                               builder: (context, child) {
-                                double scale = isActive ? _pulseAnimation.value : 1.0;
+                                double scale = isPulsing && !isClicked
+                                    ? _pulseAnimation.value
+                                    : 1.0;
                                 return Transform.scale(
                                   scale: scale,
                                   child: Stack(
@@ -342,9 +373,7 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
                                           border: Border.all(
                                             color: isClicked
                                                 ? Colors.green
-                                                : isActive
-                                                ? ColorSys.primary
-                                                : ColorSys.gray,
+                                                : ColorSys.primary,
                                             width: 3,
                                           ),
                                         ),
@@ -355,21 +384,20 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
                                         decoration: BoxDecoration(
                                           color: isClicked
                                               ? Colors.green
-                                              : isActive
-                                              ? ColorSys.primary
-                                              : ColorSys.gray,
+                                              : ColorSys.primary,
                                           shape: BoxShape.circle,
                                         ),
                                       ),
-                                      // Add pulsing ring for active spot
-                                      if (isActive && !isClicked)
+// Add pulsing ring for the pulsing spot
+                                      if (isPulsing && !isClicked)
                                         Container(
                                           width: screenWidth * 0.12,
                                           height: screenWidth * 0.12,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                              color: ColorSys.primary.withOpacity(0.3),
+                                              color: ColorSys.primary
+                                                  .withOpacity(0.3),
                                               width: 2,
                                             ),
                                           ),
@@ -384,7 +412,7 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
                           if (index == 0) {
                             hotspot = CustomShowcase(
                               description:
-                              "Ooo circles! Tap them, magic happens! (Not real magic, but kinda...)",
+                                  "Ooo circles! Tap them, magic happens! (Not real magic, but kinda...)",
                               showcaseKey: _hotspotShowcaseKey,
                               isRound: true,
                               imageIndex: 5,
@@ -406,54 +434,55 @@ class _HotspotScreenState extends State<HotspotScreen> with TickerProviderStateM
               Positioned(
                 left: 20,
                 right: 20,
-                bottom: screenHeight * 0.05,
+                bottom: screenHeight * 0.02,
                 child: Column(
                   children: [
                     const SizedBox(height: 10),
                     allSpotsClicked()
                         ? ElevatedButton(
-                      onPressed: showNextImage,
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        backgroundColor: ColorSys.primary,
-                        padding: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.15,
-                            vertical: screenHeight * 0.015),
-                      ),
-                      child: Text(
-                        currentImageIndex < widget.contentData.spotImages!.length - 1
-                            ? 'Continue'
-                            : 'Complete', // ✅ Show "Complete" on last image
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: Colors.white),
-                      ),
-                    )
+                            onPressed: showNextImage,
+                            style: ElevatedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              backgroundColor: ColorSys.primary,
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.15,
+                                  vertical: screenHeight * 0.015),
+                            ),
+                            child: Text(
+                              currentImageIndex <
+                                      widget.contentData.spotImages!.length - 1
+                                  ? 'Continue'
+                                  : 'Complete', // ✅ Show "Complete" on last image
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          )
                         : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        widget.contentData.spotImages!.length,
-                            (index) => Container(
-                          margin: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.01),
-                          width: currentImageIndex == index
-                              ? screenWidth * 0.03
-                              : screenWidth * 0.02,
-                          height: currentImageIndex == index
-                              ? screenWidth * 0.03
-                              : screenWidth * 0.02,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: currentImageIndex == index
-                                ? ColorSys.primary
-                                : ColorSys.gray,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(
+                              widget.contentData.spotImages!.length,
+                              (index) => Container(
+                                margin: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.01),
+                                width: currentImageIndex == index
+                                    ? screenWidth * 0.03
+                                    : screenWidth * 0.02,
+                                height: currentImageIndex == index
+                                    ? screenWidth * 0.03
+                                    : screenWidth * 0.02,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: currentImageIndex == index
+                                      ? ColorSys.primary
+                                      : ColorSys.gray,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
