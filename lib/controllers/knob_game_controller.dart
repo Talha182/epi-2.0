@@ -7,104 +7,192 @@ import '../../models/knob_game_model.dart';
 import '../../utils/ColorsSys.dart';
 import '../screens/content_types/knog_game.dart';
 
-class KnobGameController extends GetxController {
+
+
+class UpdatedKnobGameController extends GetxController {
   final List<KnobGameImage> imageData;
   final int contentId;
   final String moduleNumber;
+  final ContentController _contentController = Get.find<ContentController>();
 
-  KnobGameController({
+  var currentImageIndex = 0.obs;
+  var selectedOption = "".obs; // Track selected option
+  var isSubmitted = false.obs; // Track if answer is submitted
+  var isCorrect = false.obs;
+  var showHotImage = false.obs;
+  var showColdImage = false.obs;
+  var showStarsGif = false.obs;
+  var imageOpacity = 1.0.obs;
+  var correctAnswers = 0.obs; // Track correct answers for XP calculation
+
+  late PageController pageController;
+  bool _hasShownCompletionMessage = false;
+
+  UpdatedKnobGameController({
     required this.imageData,
     required this.contentId,
     required this.moduleNumber,
   });
 
-  var currentImageIndex = 0.obs;
-  var isCorrect = false.obs;
-  var currentQuestionAttempted = false.obs;
-  var clickedButton = ''.obs;
-  var imageOpacity = 1.0.obs;
-  var showHotImage = false.obs;
-  var showColdImage = false.obs;
-  var xpEarned = 0.obs; // Track XP earned
-  final PageController pageController = PageController();
-
   @override
   void onInit() {
     super.onInit();
-    // Initialize any additional setup if needed
+    pageController = PageController();
   }
 
-  void checkPlacement(bool isLowerSection, String buttonTitle) {
-    currentQuestionAttempted.value = true;
-    clickedButton.value = buttonTitle;
+  @override
+  void onClose() {
+    _updateProgress();
+    pageController.dispose();
+    super.onClose();
+  }
 
-    // Check if the answer is correct based on isHeatSensitive
-    bool isAnswerCorrect =
-        imageData[currentImageIndex.value].isHeatSensitive == isLowerSection;
-    isCorrect.value = isAnswerCorrect;
+  void _updateProgress() {
+    double progressPercentage = ((currentImageIndex.value + 1) / imageData.length) * 100;
+    _contentController.updateContentProgress(contentId, progressPercentage);
 
-    // Award XP (e.g., 100 XP for correct, 0 for incorrect)
-    if (isAnswerCorrect) {
-      xpEarned.value += 100; // Adjust XP value as needed
+    if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
+      _hasShownCompletionMessage = true;
+    }
+  }
+
+
+
+  // Select an option (Upper or Lower section)
+  void selectOption(String buttonTitle) {
+    if (!isSubmitted.value) {
+      selectedOption.value = buttonTitle;
+    }
+  }
+
+  // Submit the selected answer
+  void submitAnswer() {
+    if (selectedOption.value.isEmpty) return;
+
+    final currentImage = imageData[currentImageIndex.value];
+    bool isLowerSection = selectedOption.value == "Lower Section of ILR";
+
+    // Logic to determine if placement is correct based on vaccine type
+    bool correctPlacement = false;
+    if (currentImage.vaccineName.toLowerCase().contains('heat sensitive') ||
+        currentImage.isHeatSensitive) {
+      correctPlacement = isLowerSection;
+    } else {
+      correctPlacement = !isLowerSection;
     }
 
-    // Show hot/cold image based on correctness
-    if (isAnswerCorrect) {
-      showHotImage.value = true;
+    isCorrect.value = correctPlacement;
+    isSubmitted.value = true;
+
+    // Increment correct answers count if answer is correct
+    if (correctPlacement) {
+      correctAnswers.value++;
+    }
+
+    // Show appropriate feedback
+    if (correctPlacement) {
+      showStarsGif.value = true;
+      showHotImage.value = false;
       showColdImage.value = false;
     } else {
-      showHotImage.value = false;
-      showColdImage.value = true;
+      showStarsGif.value = false;
+      // Show appropriate image based on vaccine type and wrong placement
+      if (currentImage.vaccineName.toLowerCase().contains('heat sensitive') ||
+          currentImage.isHeatSensitive) {
+        // Heat-sensitive vaccine placed in upper section (wrong) - show hot image
+        showHotImage.value = true;
+        showColdImage.value = false;
+      } else {
+        // Non heat-sensitive vaccine placed in lower section (wrong) - show cold image
+        showHotImage.value = false;
+        showColdImage.value = true;
+      }
     }
 
-    // Animate image change
-    imageOpacity.value = 0;
-    Future.delayed(const Duration(milliseconds: 300), () {
-      imageOpacity.value = 1;
-    });
+    _updateProgress();
   }
 
   void moveToNextImage() {
     if (currentImageIndex.value < imageData.length - 1) {
-      // Move to the next image
       currentImageIndex.value++;
-      pageController.jumpToPage(currentImageIndex.value);
-      resetQuestionState();
+      _resetCurrentQuestion();
+
+      pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+
+      _updateProgress();
     } else {
-      // Game is complete, navigate to ResultScreen
-      Get.off(() => ResultScreen(
-            xpEarned: xpEarned.value,
-            contentId: contentId,
-          ));
+      _updateProgress();
+      _navigateToResultScreen();
     }
+  }
+
+  void _navigateToResultScreen() {
+
+
+
+    Get.off(() => ResultScreen(
+      xpEarned: (correctAnswers * 100).toInt(),
+      contentId: contentId,
+    ));
   }
 
   void moveToPreviousImage() {
     if (currentImageIndex.value > 0) {
       currentImageIndex.value--;
-      pageController.jumpToPage(currentImageIndex.value);
-      resetQuestionState();
+      _resetCurrentQuestion();
+
+      pageController.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
     }
   }
 
-  void resetQuestionState() {
-    currentQuestionAttempted.value = false;
+  void _resetCurrentQuestion() {
+    selectedOption.value = "";
+    isSubmitted.value = false;
     isCorrect.value = false;
-    clickedButton.value = '';
     showHotImage.value = false;
     showColdImage.value = false;
+    showStarsGif.value = false;
     imageOpacity.value = 1.0;
   }
 
   void saveProgressAndExit() {
-    // Save progress logic (e.g., update content progress)
+    _updateProgress();
     Get.back();
   }
 
-  @override
-  void onClose() {
-    pageController.dispose();
-    super.onClose();
+  // Get the button text based on current state
+  String getButtonText() {
+    if (!isSubmitted.value) {
+      return "Submit";
+    } else if (currentImageIndex.value < imageData.length - 1) {
+      return "Next";
+    } else {
+      return "Complete";
+    }
+  }
+
+  // Get button enabled state
+  bool getButtonEnabled() {
+    if (!isSubmitted.value) {
+      return selectedOption.value.isNotEmpty;
+    } else {
+      return true; // Always enabled for Next/Complete
+    }
+  }
+
+  // Handle button press
+  void handleButtonPress() {
+    if (!isSubmitted.value) {
+      submitAnswer();
+    } else {
+      moveToNextImage();
+    }
   }
 }
 

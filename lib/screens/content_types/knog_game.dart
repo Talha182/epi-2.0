@@ -4,6 +4,7 @@ import 'package:epi/models/knob_game_model.dart';
 import 'package:epi/widgets/customAppBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../controllers/knob_game_controller.dart';
 import '../../models/content_model.dart';
 import '../../utils/ColorsSys.dart';
 import '../contents/content_controller.dart';
@@ -112,180 +113,6 @@ class CustomActionButton extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class UpdatedKnobGameController extends GetxController {
-  final List<KnobGameImage> imageData;
-  final int contentId;
-  final String moduleNumber;
-  final ContentController _contentController = Get.find<ContentController>();
-
-  var currentImageIndex = 0.obs;
-  var selectedOption = "".obs; // Track selected option
-  var isSubmitted = false.obs; // Track if answer is submitted
-  var isCorrect = false.obs;
-  var showHotImage = false.obs;
-  var showColdImage = false.obs;
-  var showStarsGif = false.obs;
-  var imageOpacity = 1.0.obs;
-
-  late PageController pageController;
-  bool _hasShownCompletionMessage = false;
-
-  UpdatedKnobGameController({
-    required this.imageData,
-    required this.contentId,
-    required this.moduleNumber,
-  });
-
-  @override
-  void onInit() {
-    super.onInit();
-    pageController = PageController();
-  }
-
-  @override
-  void onClose() {
-    _updateProgress();
-    pageController.dispose();
-    super.onClose();
-  }
-
-  void _updateProgress() {
-    double progressPercentage = ((currentImageIndex.value + 1) / imageData.length) * 100;
-    _contentController.updateContentProgress(contentId, progressPercentage);
-
-    if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
-      _hasShownCompletionMessage = true;
-      _showCompletionMessage();
-    }
-  }
-
-  void _showCompletionMessage() {
-    Get.snackbar(
-      'Congratulations!',
-      'You have completed the knob game!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-    );
-  }
-
-  // Select an option (Upper or Lower section)
-  void selectOption(String buttonTitle) {
-    if (!isSubmitted.value) {
-      selectedOption.value = buttonTitle;
-    }
-  }
-
-  // Submit the selected answer
-  void submitAnswer() {
-    if (selectedOption.value.isEmpty) return;
-
-    final currentImage = imageData[currentImageIndex.value];
-    bool isLowerSection = selectedOption.value == "Lower Section of ILR";
-
-    // Logic to determine if placement is correct based on vaccine type
-    bool correctPlacement = false;
-    if (currentImage.vaccineName.toLowerCase().contains('heat sensitive') ||
-        currentImage.isHeatSensitive) {
-      correctPlacement = isLowerSection;
-    } else {
-      correctPlacement = !isLowerSection;
-    }
-
-    isCorrect.value = correctPlacement;
-    isSubmitted.value = true;
-
-    // Show appropriate feedback
-    if (correctPlacement) {
-      showStarsGif.value = true;
-      showHotImage.value = false;
-      showColdImage.value = false;
-    } else {
-      showStarsGif.value = false;
-      // Only change image if answer is wrong
-      showHotImage.value = true;
-      showColdImage.value = false;
-    }
-
-    _updateProgress();
-  }
-
-  void moveToNextImage() {
-    if (currentImageIndex.value < imageData.length - 1) {
-      currentImageIndex.value++;
-      _resetCurrentQuestion();
-
-      pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-
-      _updateProgress();
-    } else {
-      _updateProgress();
-      Get.back();
-    }
-  }
-
-  void moveToPreviousImage() {
-    if (currentImageIndex.value > 0) {
-      currentImageIndex.value--;
-      _resetCurrentQuestion();
-
-      pageController.previousPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    }
-  }
-
-  void _resetCurrentQuestion() {
-    selectedOption.value = "";
-    isSubmitted.value = false;
-    isCorrect.value = false;
-    showHotImage.value = false;
-    showColdImage.value = false;
-    showStarsGif.value = false;
-    imageOpacity.value = 1.0;
-  }
-
-  void saveProgressAndExit() {
-    _updateProgress();
-    Get.back();
-  }
-
-  // Get the button text based on current state
-  String getButtonText() {
-    if (!isSubmitted.value) {
-      return "Submit";
-    } else if (currentImageIndex.value < imageData.length - 1) {
-      return "Next";
-    } else {
-      return "Complete";
-    }
-  }
-
-  // Get button enabled state
-  bool getButtonEnabled() {
-    if (!isSubmitted.value) {
-      return selectedOption.value.isNotEmpty;
-    } else {
-      return true; // Always enabled for Next/Complete
-    }
-  }
-
-  // Handle button press
-  void handleButtonPress() {
-    if (!isSubmitted.value) {
-      submitAnswer();
-    } else {
-      moveToNextImage();
-    }
   }
 }
 
@@ -454,11 +281,12 @@ class KnobGameScreen extends StatelessWidget {
                                     () => Visibility(
                                   visible: controller.showStarsGif.value,
                                   child: Positioned(
-                                    top: 0,
+                                    top: -30,
                                     left: 0,
                                     right: 0,
                                     child: Image.asset(
                                       'assets/images/star.gif',
+                                      height: 50,
                                       fit: BoxFit.contain,
                                     ),
                                   ),
