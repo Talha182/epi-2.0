@@ -15,13 +15,9 @@ void main() async {
   // Retrieve or set userId
   final box = GetStorage();
   int? userId = box.read('userId');
-  
-
   // Schedule motivational notifications
   if(userId != null){
   await notificationService.scheduleMotivationalNotifications(userId: userId);
-
   }
-
   runApp(MyApp());
 }
