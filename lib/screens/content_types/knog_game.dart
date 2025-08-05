@@ -13,6 +13,7 @@ class PlacementButton extends StatelessWidget {
   final bool isCorrect;
   final bool isClicked;
   final String clickedButtonTitle;
+  final bool isSubmitted;
   final VoidCallback onPressed;
 
   const PlacementButton({
@@ -21,6 +22,7 @@ class PlacementButton extends StatelessWidget {
     required this.isCorrect,
     required this.isClicked,
     required this.clickedButtonTitle,
+    required this.isSubmitted,
     required this.onPressed,
   });
 
@@ -28,14 +30,19 @@ class PlacementButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final appTheme = Theme.of(context).textTheme;
 
-    // Only change color if this button was the one clicked
+    // Determine button color based on state
     Color currentColor = Colors.white;
-    if (isClicked && title == clickedButtonTitle) {
+
+    if (isSubmitted && title == clickedButtonTitle) {
+      // After submission, show correct/incorrect colors
       currentColor = isCorrect ? Color(0xFFDCF2E6) : Color(0xFFF1CED1);
+    } else if (!isSubmitted && isClicked) {
+      // Before submission, show selected state with primary light color
+      currentColor = ColorSys.primaryLight;
     }
 
     return GestureDetector(
-      onTap: isClicked ? null : onPressed, // Disable onTap if already clicked
+      onTap: isSubmitted ? null : onPressed, // Disable onTap if already submitted
       child: AnimatedContainer(
         width: double.infinity,
         duration: const Duration(milliseconds: 200),
@@ -115,12 +122,12 @@ class UpdatedKnobGameController extends GetxController {
   final ContentController _contentController = Get.find<ContentController>();
 
   var currentImageIndex = 0.obs;
-  var currentQuestionAttempted = false.obs;
+  var selectedOption = "".obs; // Track selected option
+  var isSubmitted = false.obs; // Track if answer is submitted
   var isCorrect = false.obs;
-  var clickedButton = "".obs;
   var showHotImage = false.obs;
   var showColdImage = false.obs;
-  var showStarsGif = false.obs; // New variable to control stars GIF visibility
+  var showStarsGif = false.obs;
   var imageOpacity = 1.0.obs;
 
   late PageController pageController;
@@ -167,8 +174,19 @@ class UpdatedKnobGameController extends GetxController {
     );
   }
 
-  void checkPlacement(bool isLowerSection, String buttonTitle) {
+  // Select an option (Upper or Lower section)
+  void selectOption(String buttonTitle) {
+    if (!isSubmitted.value) {
+      selectedOption.value = buttonTitle;
+    }
+  }
+
+  // Submit the selected answer
+  void submitAnswer() {
+    if (selectedOption.value.isEmpty) return;
+
     final currentImage = imageData[currentImageIndex.value];
+    bool isLowerSection = selectedOption.value == "Lower Section of ILR";
 
     // Logic to determine if placement is correct based on vaccine type
     bool correctPlacement = false;
@@ -180,16 +198,16 @@ class UpdatedKnobGameController extends GetxController {
     }
 
     isCorrect.value = correctPlacement;
-    currentQuestionAttempted.value = true;
-    clickedButton.value = buttonTitle;
+    isSubmitted.value = true;
 
-    // Show stars GIF if correct, hot image if incorrect
+    // Show appropriate feedback
     if (correctPlacement) {
-      showStarsGif.value = true; // Show stars GIF for correct answer
+      showStarsGif.value = true;
       showHotImage.value = false;
       showColdImage.value = false;
     } else {
-      showStarsGif.value = false; // Hide stars GIF for incorrect answer
+      showStarsGif.value = false;
+      // Only change image if answer is wrong
       showHotImage.value = true;
       showColdImage.value = false;
     }
@@ -200,13 +218,7 @@ class UpdatedKnobGameController extends GetxController {
   void moveToNextImage() {
     if (currentImageIndex.value < imageData.length - 1) {
       currentImageIndex.value++;
-      currentQuestionAttempted.value = false;
-      isCorrect.value = false;
-      clickedButton.value = "";
-      showHotImage.value = false;
-      showColdImage.value = false;
-      showStarsGif.value = false; // Reset stars GIF
-      imageOpacity.value = 1.0;
+      _resetCurrentQuestion();
 
       pageController.nextPage(
         duration: const Duration(milliseconds: 300),
@@ -223,13 +235,7 @@ class UpdatedKnobGameController extends GetxController {
   void moveToPreviousImage() {
     if (currentImageIndex.value > 0) {
       currentImageIndex.value--;
-      currentQuestionAttempted.value = false;
-      isCorrect.value = false;
-      clickedButton.value = "";
-      showHotImage.value = false;
-      showColdImage.value = false;
-      showStarsGif.value = false; // Reset stars GIF
-      imageOpacity.value = 1.0;
+      _resetCurrentQuestion();
 
       pageController.previousPage(
         duration: const Duration(milliseconds: 300),
@@ -238,9 +244,48 @@ class UpdatedKnobGameController extends GetxController {
     }
   }
 
+  void _resetCurrentQuestion() {
+    selectedOption.value = "";
+    isSubmitted.value = false;
+    isCorrect.value = false;
+    showHotImage.value = false;
+    showColdImage.value = false;
+    showStarsGif.value = false;
+    imageOpacity.value = 1.0;
+  }
+
   void saveProgressAndExit() {
     _updateProgress();
     Get.back();
+  }
+
+  // Get the button text based on current state
+  String getButtonText() {
+    if (!isSubmitted.value) {
+      return "Submit";
+    } else if (currentImageIndex.value < imageData.length - 1) {
+      return "Next";
+    } else {
+      return "Complete";
+    }
+  }
+
+  // Get button enabled state
+  bool getButtonEnabled() {
+    if (!isSubmitted.value) {
+      return selectedOption.value.isNotEmpty;
+    } else {
+      return true; // Always enabled for Next/Complete
+    }
+  }
+
+  // Handle button press
+  void handleButtonPress() {
+    if (!isSubmitted.value) {
+      submitAnswer();
+    } else {
+      moveToNextImage();
+    }
   }
 }
 
@@ -300,7 +345,7 @@ class KnobGameScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: Obx(
-                      () => Text(
+                          () => Text(
                         "${controller.currentImageIndex.value + 1} of ${imageData.length}",
                         style: appTheme.bodySmall?.copyWith(color: ColorSys.primary),
                       ),
@@ -308,7 +353,7 @@ class KnobGameScreen extends StatelessWidget {
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   Obx(
-                    () => LinearProgressIndicator(
+                        () => LinearProgressIndicator(
                       value: (controller.currentImageIndex.value + 1) / imageData.length,
                       backgroundColor: ColorSys.primaryLight,
                       color: ColorSys.primary,
@@ -356,7 +401,7 @@ class KnobGameScreen extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Obx(
-                              () => Icon(
+                                  () => Icon(
                                 Icons.chevron_left,
                                 size: screenWidth * 0.06,
                                 color: controller.currentImageIndex.value > 0
@@ -386,15 +431,15 @@ class KnobGameScreen extends StatelessWidget {
                                     return Padding(
                                       padding: const EdgeInsets.all(12),
                                       child: Obx(
-                                        () => AnimatedOpacity(
+                                            () => AnimatedOpacity(
                                           opacity: controller.imageOpacity.value,
                                           duration: const Duration(milliseconds: 300),
                                           child: Image.asset(
                                             controller.showHotImage.value
                                                 ? imageData[controller.currentImageIndex.value].hotImageUrl
                                                 : controller.showColdImage.value
-                                                    ? imageData[controller.currentImageIndex.value].coldImageUrl
-                                                    : imageData[controller.currentImageIndex.value].imageUrl,
+                                                ? imageData[controller.currentImageIndex.value].coldImageUrl
+                                                : imageData[controller.currentImageIndex.value].imageUrl,
                                             fit: BoxFit.contain,
                                             width: screenWidth * 0.6,
                                           ),
@@ -406,15 +451,14 @@ class KnobGameScreen extends StatelessWidget {
                               ),
                               // Show stars GIF above the image when correct
                               Obx(
-                                () => Visibility(
+                                    () => Visibility(
                                   visible: controller.showStarsGif.value,
                                   child: Positioned(
-                                    top: -30, // Position above the image
+                                    top: 0,
                                     left: 0,
                                     right: 0,
                                     child: Image.asset(
-                                      'assets/images/stars.gif',
-                                      height: 50, // Adjust size as needed
+                                      'assets/images/star.gif',
                                       fit: BoxFit.contain,
                                     ),
                                   ),
@@ -435,7 +479,7 @@ class KnobGameScreen extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Obx(
-                              () => Icon(
+                                  () => Icon(
                                 Icons.chevron_right,
                                 size: screenWidth * 0.06,
                                 color: controller.currentImageIndex.value < imageData.length - 1
@@ -470,21 +514,23 @@ class KnobGameScreen extends StatelessWidget {
               child: Column(
                 children: [
                   Obx(
-                    () => PlacementButton(
+                        () => PlacementButton(
                       title: "Upper Section of ILR",
                       isCorrect: controller.isCorrect.value,
-                      isClicked: controller.currentQuestionAttempted.value,
-                      clickedButtonTitle: controller.clickedButton.value,
-                      onPressed: () => controller.checkPlacement(false, "Upper Section of ILR"),
+                      isClicked: controller.selectedOption.value == "Upper Section of ILR",
+                      clickedButtonTitle: controller.selectedOption.value,
+                      isSubmitted: controller.isSubmitted.value,
+                      onPressed: () => controller.selectOption("Upper Section of ILR"),
                     ),
                   ),
                   Obx(
-                    () => PlacementButton(
-                      isCorrect: controller.isCorrect.value,
+                        () => PlacementButton(
                       title: "Lower Section of ILR",
-                      isClicked: controller.currentQuestionAttempted.value,
-                      clickedButtonTitle: controller.clickedButton.value,
-                      onPressed: () => controller.checkPlacement(true, "Lower Section of ILR"),
+                      isCorrect: controller.isCorrect.value,
+                      isClicked: controller.selectedOption.value == "Lower Section of ILR",
+                      clickedButtonTitle: controller.selectedOption.value,
+                      isSubmitted: controller.isSubmitted.value,
+                      onPressed: () => controller.selectOption("Lower Section of ILR"),
                     ),
                   ),
                 ],
@@ -494,14 +540,10 @@ class KnobGameScreen extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Obx(
-                () => CustomActionButton(
-                  title: controller.currentImageIndex.value < imageData.length - 1
-                      ? "Continue"
-                      : "Complete",
-                  onPressed: controller.currentQuestionAttempted.value
-                      ? controller.moveToNextImage
-                      : () {},
-                  isEnabled: controller.currentQuestionAttempted.value,
+                    () => CustomActionButton(
+                  title: controller.getButtonText(),
+                  onPressed: controller.handleButtonPress,
+                  isEnabled: controller.getButtonEnabled(),
                 ),
               ),
             ),

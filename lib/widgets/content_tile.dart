@@ -79,8 +79,8 @@ class ContentTile extends StatelessWidget {
                         child: Text(
                           title,
                           style: appTheme.bodyMedium?.copyWith(
-                            color: ColorSys.blackText, // ✅ Same text color for both
-                            fontWeight: FontWeight.w500, // ✅ Same font weight for both
+                            color: ColorSys.blackText,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -88,16 +88,16 @@ class ContentTile extends StatelessWidget {
                   ),
                 ),
                 Container(
+                  width: 40, // Fixed width
+                  height: 40, // Fixed height
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: ColorSys.secondaryLight, // ✅ Same container color for both
+                    color: ColorSys.secondaryLight,
                     shape: BoxShape.circle,
                   ),
                   child: isTest
-                      ? Icon(
-                    Icons.quiz,
-                    color: ColorSys.primary, // ✅ Same icon color
-                    size: 20,
+                      ? Image.asset(
+                    'assets/images/quiz.png',
                   )
                       : SvgPicture.asset(
                     icon,

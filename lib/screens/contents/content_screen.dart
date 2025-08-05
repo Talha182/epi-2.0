@@ -157,8 +157,8 @@ class _ContentScreenState extends State<ContentScreen> {
                     ContentTile(
                       title: module.preTest!.title!,
                       itemId: module.preTest!.id!,
-                      itemType: 'test', // ✅ Specify item type
-                      icon: 'assets/images/quiz.svg',
+                      itemType: 'test',
+                      icon: 'assets/images/test.svg',
                       showProgress: true,
                       onTap: () {
                         Get.to(() => QuizScreen(
@@ -233,8 +233,8 @@ class _ContentScreenState extends State<ContentScreen> {
                     ContentTile(
                       title: module.postTest!.title!,
                       itemId: module.postTest!.id!,
-                      itemType: 'test', // ✅ Specify item type
-                      icon: 'assets/images/quiz.svg',
+                      itemType: 'test',
+                      icon: 'assets/images/test.svg',
                       showProgress: true,
                       onTap: () {
                         Get.to(() => QuizScreen(
