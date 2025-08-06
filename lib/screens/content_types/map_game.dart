@@ -114,26 +114,19 @@ class _ColdChainGameState extends State<ColdChainGame> {
       Offset(width * 0.15, height * 0.38),
     ];
   }
-
   void _showInstructionDialog(BuildContext context) {
-    final screenSize = MediaQuery
-        .of(context)
-        .size;
+    final screenSize = MediaQuery.of(context).size;
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
-    final dialogHeight = screenHeight * 0.3;
     final birdSize = screenWidth * 0.35;
-    final appTheme = Theme
-        .of(context)
-        .textTheme;
+    final appTheme = Theme.of(context).textTheme;
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
         return Dialog(
-          shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.transparent,
           child: Stack(
             alignment: Alignment.topCenter,
@@ -141,57 +134,42 @@ class _ColdChainGameState extends State<ColdChainGame> {
             children: [
               Container(
                 width: screenWidth * 0.8,
-                height: dialogHeight,
                 padding: EdgeInsets.fromLTRB(
-                    screenWidth * 0.05,
-                    birdSize / 2 + screenHeight * 0.03,
-                    screenWidth * 0.05,
-                    screenHeight * 0.01),
+                  screenWidth * 0.05,
+                  birdSize / 2 + screenHeight * 0.03,
+                  screenWidth * 0.05,
+                  screenHeight * 0.01,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              "آپ کے پاس 3 کوششیں ہیں!",
-                              style: appTheme.bodyLarge?.copyWith(
-                                color: ColorSys.primary,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'UrduType',
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(height: screenHeight * 0.01),
-                            Text(
-                              "اس چیلنج کو مکمل کرنے کے لئے آپ کے پاس 3 کوششیں ہیں۔ انہیں دانشمندی سے استعمال کریں!",
-                              style: appTheme.labelMedium?.copyWith(
-                                color: ColorSys.primary,
-                                fontFamily: 'UrduType',
-                              ),
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
-                            ),
-                          ],
-                        ),
+                    Text(
+                      "You have 3 attempts!",
+                      style: appTheme.bodyLarge?.copyWith(
+                        color: ColorSys.primary,
+                        fontWeight: FontWeight.bold,
                       ),
+                      textAlign: TextAlign.center,
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(top: screenHeight * 0.01),
-                      child: MyCustomButton(
-                        title: "Continue",
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
+                    SizedBox(height: screenHeight * 0.01),
+                    Text(
+                      "You have 3 attempts to complete this challenge. Use them wisely!",
+                      style: appTheme.labelMedium?.copyWith(
+                        color: ColorSys.primary,
                       ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    MyCustomButton(
+                      title: "Continue",
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
                     ),
                   ],
                 ),
@@ -279,26 +257,19 @@ class _ColdChainGameState extends State<ColdChainGame> {
     double progress = _calculateProgress();
     _updateProgress(progress);
   }
-
   void _showAttemptsWarningDialog(BuildContext context, int remainingTries) {
-    final screenSize = MediaQuery
-        .of(context)
-        .size;
+    final screenSize = MediaQuery.of(context).size;
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
-    final dialogHeight = screenHeight * 0.3;
     final birdSize = screenWidth * 0.35;
-    final appTheme = Theme
-        .of(context)
-        .textTheme;
+    final appTheme = Theme.of(context).textTheme;
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
         return Dialog(
-          shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.transparent,
           child: Stack(
             alignment: Alignment.topCenter,
@@ -306,56 +277,42 @@ class _ColdChainGameState extends State<ColdChainGame> {
             children: [
               Container(
                 width: screenWidth * 0.8,
-                height: dialogHeight,
                 padding: EdgeInsets.fromLTRB(
-                    screenWidth * 0.05,
-                    birdSize / 2 + screenHeight * 0.03,
-                    screenWidth * 0.05,
-                    screenHeight * 0.01),
+                  screenWidth * 0.05,
+                  birdSize / 2 + screenHeight * 0.03,
+                  screenWidth * 0.05,
+                  screenHeight * 0.01,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text("!$remainingTries کوششیں باقی ہیں",
-                                style: appTheme.bodyLarge?.copyWith(
-                                  color: ColorSys.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'UrduType',
-                                ),
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.ltr),
-                            SizedBox(height: screenHeight * 0.01),
-                            Text(
-                              "کچھ آئٹمز غلط جگہ پر رکھے گئے ہیں۔ دوبارہ کوشش کریں!",
-                              style: appTheme.labelMedium?.copyWith(
-                                color: ColorSys.primary,
-                                fontFamily: 'UrduType',
-                              ),
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.ltr,
-                            ),
-                          ],
-                        ),
+                    Text(
+                      "$remainingTries attempts remaining!",
+                      style: appTheme.bodyLarge?.copyWith(
+                        color: ColorSys.primary,
+                        fontWeight: FontWeight.bold,
                       ),
+                      textAlign: TextAlign.center,
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(top: screenHeight * 0.01),
-                      child: MyCustomButton(
-                        title: "Try Again",
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
+                    SizedBox(height: screenHeight * 0.01),
+                    Text(
+                      "Some items are placed incorrectly. Try again!",
+                      style: appTheme.labelMedium?.copyWith(
+                        color: ColorSys.primary,
                       ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    MyCustomButton(
+                      title: "Try Again",
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
                     ),
                   ],
                 ),
@@ -746,113 +703,6 @@ class _ColdChainGameState extends State<ColdChainGame> {
     );
   }
 }
-void _showAttemptsWarningDialog(BuildContext context, int remainingAttempts) {
-  final screenSize = MediaQuery.of(context).size;
-  final screenWidth = screenSize.width;
-
-  // Define min and max width constraints, ensuring max is never less than min
-  final double minWidth = 200.0;
-  final double maxWidth = max(minWidth, screenWidth * 0.70);
-  final double dialogWidth = max(minWidth, min(maxWidth, screenWidth * 0.70));
-
-  final double birdSize = screenWidth * 0.20;
-  final String imagePath = remainingAttempts == 2
-      ? "assets/images/two-attempts.png"
-      : "assets/images/one-attempt.png";
-
-  // Get the app theme
-  final TextTheme appTheme = Theme.of(context).textTheme;
-
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.topCenter,
-          children: [
-            Container(
-              width: dialogWidth,
-              constraints: BoxConstraints(
-                minWidth: minWidth,
-                maxWidth: maxWidth,
-              ),
-              padding: EdgeInsets.fromLTRB(20, birdSize / 2 + 20, 20, 20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "You Have $remainingAttempts attempt${remainingAttempts > 1 ? 's' : ''}!",
-                    style: appTheme.bodyLarge?.copyWith(
-                      color: ColorSys.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 10),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: "Careful! You have ",
-                          style: appTheme.labelSmall?.copyWith(
-                                color: ColorSys.primary,
-                              ) ??
-                              TextStyle(color: Colors.black),
-                        ),
-                        TextSpan(
-                            text: "$remainingAttempts ",
-                            style: appTheme.labelSmall?.copyWith(
-                              color: ColorSys.primary,
-                              fontWeight: FontWeight.bold,
-                            )),
-                        TextSpan(
-                          text:
-                              "attempt${remainingAttempts > 1 ? 's' : ''} left!\n",
-                          style: appTheme.labelSmall?.copyWith(
-                                color: ColorSys.primary,
-                              ) ??
-                              TextStyle(color: Colors.black),
-                        ),
-                        TextSpan(
-                            text:
-                                "Place the item correctly to avoid losing more attempts.",
-                            style: appTheme.labelSmall?.copyWith(
-                              color: ColorSys.primary,
-                            )),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 20),
-                  MyCustomButton(
-                    title: "Got it",
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: -birdSize / 2,
-              child: Image.asset(
-                imagePath,
-                width: birdSize * 1.2,
-                height: birdSize * 1.2,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ],
-        ),
-      );
-    },
-  );
-}
 
 class DraggableImageCard extends StatelessWidget {
   final String imageUrl;
@@ -929,9 +779,9 @@ class DraggableImageCard extends StatelessWidget {
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -1043,7 +893,7 @@ class PathPainter extends CustomPainter {
 
     // Calculate dynamic width: either text-based or minimum
     final double dynamicWidth =
-        math.max(minWidth, textWidth + titlePadding * 4);
+    math.max(minWidth, textWidth + titlePadding * 4);
 
     // ───────── Draw main card ─────────
     final cardRRect = RRect.fromRectAndRadius(
