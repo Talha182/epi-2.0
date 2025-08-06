@@ -281,12 +281,11 @@ class KnobGameScreen extends StatelessWidget {
                                     () => Visibility(
                                   visible: controller.showStarsGif.value,
                                   child: Positioned(
-                                    top: -30,
+                                    top: 0,
                                     left: 0,
                                     right: 0,
                                     child: Image.asset(
                                       'assets/images/star.gif',
-                                      height: 50,
                                       fit: BoxFit.contain,
                                     ),
                                   ),

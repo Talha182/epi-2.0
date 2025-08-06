@@ -201,21 +201,7 @@ Get.dialog(
 // ✅ Show completion message when reaching 100% (only once)
     if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
       _hasShownCompletionMessage = true;
-      _showCompletionMessage();
     }
-  }
-
-// ✅ Show completion message
-  void _showCompletionMessage() {
-    Get.snackbar(
-      'Congratulations!',
-      'You have completed all hotspots!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-    );
   }
 
   void showNextImage() async {

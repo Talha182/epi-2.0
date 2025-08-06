@@ -1394,23 +1394,23 @@
         },
         {
           "id": 2906,
-          "question": "کس چیز کو ظاہر کرتا ہے؟ VVM",
+          "question": "\u202AVVM\u202C \u200Fکس چیز کو ظاہر کرتا ہے؟",
           "options": [
             {
               "text": "معیاد ختم ہونے کی تاریخ",
-              "feedback": " رنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔ VVM"
+              "feedback": "\u202AVVM\u202C \u200Fرنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔"
             },
             {
               "text": "کتنی خوراکیں استعمال ہو چکیں",
-              "feedback": " رنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔ VVM"
+              "feedback": "\u202AVVM\u202C \u200Fرنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔"
             },
             {
               "text": " ویکسین زیادہ گرمی میں رہی ہے یا نہیں",
-              "feedback": " رنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔ VVM"
+              "feedback": "\u202AVVM\u202C \u200Fرنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔"
             },
             {
               "text": "ویکسین کو منجمد کیا گیا ہے یا نہیں",
-              "feedback": " رنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔ VVM"
+              "feedback": "\u202AVVM\u202C \u200Fرنگ بدلتا ہے اگر ویکسین زیادہ درجہ حرارت میں رکھی گئی ہو۔"
             }
           ],
           "correctAnswer": 2
@@ -1440,7 +1440,7 @@
         },
         {
           "id": 2908,
-          "question": " پہلے میعاد ختم، پہلے استعمال\" (FEFO) اصول کس چیز کو روکنے میں مدد دیتا ہے؟",
+          "question": " پہلے میعاد ختم، پہلے استعمال (FEFO) اصول کس چیز کو روکنے میں مدد دیتا ہے؟",
           "options": [
             {
               "text": "نئی ویکسین پہلے استعمال ہونے سے",
@@ -1509,7 +1509,7 @@
         },
         {
           "id": 2911,
-          "question": "ویکسین کو کتنے گھنٹے بعد ضائع کر دینا چاہیے؟  (reconstituted) دوبارہ تیار کی گئی",
+          "question": "\u200Fدوبارہ تیار کی گئی \u202A(reconstituted)\u202C ویکسین کو کتنے گھنٹے بعد ضائع کر دینا چاہیے؟",
           "options": [
             {
               "text": "12 گھنٹے",
@@ -3264,6 +3264,110 @@
                 "assets/flashMod3/flash-mod9b.png"
               ]
             }
+          },
+          {
+            "id": 8102,
+            "title": "How to use a safety box",
+            "description": "Welcome to Module 1",
+            "type": "presentation",
+            "progress": 0.0,
+            "data": {
+              "images": [
+                "assets/safety_box/safety box-01.png",
+                "assets/safety_box/safety box-02.png",
+                "assets/safety_box/safety box-03.png",
+                "assets/safety_box/safety box-04.png",
+                "assets/safety_box/safety box-05.png",
+                "assets/safety_box/safety box-06.png",
+                "assets/safety_box/safety box-07.png",
+                "assets/safety_box/safety box-08.png",
+                "assets/safety_box/safety box-09.png",
+                "assets/safety_box/safety box-10.png",
+                "assets/safety_box/safety box-11.png",
+                "assets/safety_box/safety box-12.png"
+              ]
+            }
+          },
+          {
+            "id": 8103,
+            "title": "Collection and Segregation of Waste ",
+            "description": "Welcome to Module 1",
+            "type": "flashcards",
+            "progress": 0.0,
+            "data": {
+              "images": [
+                "assets/collection_of_waste/flash-mod1f.png",
+                "assets/collection_of_waste/flash-mod1b.png",
+                "assets/collection_of_waste/flash-mod2f.png",
+                "assets/collection_of_waste/flash-mod2b.png",
+                "assets/collection_of_waste/flash-mod3f.png",
+                "assets/collection_of_waste/flash-mod3b.png",
+                "assets/collection_of_waste/flash-mod4f.png",
+                "assets/collection_of_waste/flash-mod4b.png",
+                "assets/collection_of_waste/flash-mod5f.png",
+                "assets/collection_of_waste/flash-mod5b.png"
+              ]
+            }
+          },
+          {
+            "id": 8104,
+            "title": "Consequences of Unsafe Management of Medical Sharps Waste",
+            "description": "Identify the important areas in the images",
+            "progress": 0.0,
+            "type": "spotImage",
+            "data": {
+              "spotImages": [
+                {
+                  "imageUrl": "assets/spotMod4/hotspot-01.png",
+                  "positions": [
+                    {
+                      "x": 840.0,
+                      "y": 1860.0,
+                      "title": "",
+                      "description": " تلف نہ کرنے کی صورت میں اکثر و بیشتر بچوں کو سوئیوں سے لگنے والے زخموں کا سامنا کرنا پڑتا ہے۔ "
+                    },
+                    {
+                      "x": 700.0,
+                      "y": 3275.0,
+                      "title": "",
+                      "description": "اس کے علاوہ، تلف کرنے کے غیر محفوظ طریقے سے کچھ ایسی بیماریوں کا پھیلاؤ ممکن ہے جن سے بچاؤ کے لیے حفاظتی ٹیکہ جات کے پروگرام کام کر رہے ہیں"
+                    }
+                  ]
+                },
+                {
+                  "imageUrl": "assets/spotMod4/hotspot-02.png",
+                  "positions": [
+                    {
+                      "x": 722.0,
+                      "y": 1420.0,
+                      "title": "",
+                      "description": "کھلی ہوئی اور کم درجہ حرارت کی آگ میں جلانا ہوا میں زہریلے مواد کا باعث بنتا ہے۔ یہ طریقے صرف عارضی ہنگامی حل کے طور پر استعمال کیا جانا چاہئے جب کوئی اور حل دستیاب نہ ہوں۔"
+                    },
+                    {
+                      "x": 400.0,
+                      "y": 3000.0,
+                      "title": "",
+                      "description": "پانی میں استعمال شدہ سوئیاں اور سرنج پھینکنا قدرتی ماحول کو آلودہ اور جنگلی حیات کو نقصان پہنچا سکتا ہے۔"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": 8105,
+            "title": "Methods of Medical Sharps Waste Disposal",
+            "description": "Welcome to Module 1",
+            "type": "comic",
+            "progress": 0.0,
+            "data": {
+              "images": [
+                "assets/disposal_comic/1.png",
+                "assets/disposal_comic/2.png",
+                "assets/disposal_comic/3.png",
+                "assets/disposal_comic/4.png"
+              ]
+            }
           }
         ]
       }
@@ -3871,110 +3975,9 @@
         "id": 9900,
         "title": "RED Strategy & Microplanning for Vaccine Delivery",
         "contents": [
-          {
-            "id": 9910,
-            "title": "How to use a safety box",
-            "description": "Welcome to Module 1",
-            "type": "presentation",
-            "progress": 0.0,
-            "data": {
-              "images": [
-                "assets/safety_box/safety box-01.png",
-                "assets/safety_box/safety box-02.png",
-                "assets/safety_box/safety box-03.png",
-                "assets/safety_box/safety box-04.png",
-                "assets/safety_box/safety box-05.png",
-                "assets/safety_box/safety box-06.png",
-                "assets/safety_box/safety box-07.png",
-                "assets/safety_box/safety box-08.png",
-                "assets/safety_box/safety box-09.png",
-                "assets/safety_box/safety box-10.png",
-                "assets/safety_box/safety box-11.png",
-                "assets/safety_box/safety box-12.png"
-              ]
-            }
-          },
-          {
-            "id": 9920,
-            "title": "Collection and Segregation of Waste ",
-            "description": "Welcome to Module 1",
-            "type": "flashcards",
-            "progress": 0.0,
-            "data": {
-              "images": [
-                "assets/collection_of_waste/flash-mod1f.png",
-                "assets/collection_of_waste/flash-mod1b.png",
-                "assets/collection_of_waste/flash-mod2f.png",
-                "assets/collection_of_waste/flash-mod2b.png",
-                "assets/collection_of_waste/flash-mod3f.png",
-                "assets/collection_of_waste/flash-mod3b.png",
-                "assets/collection_of_waste/flash-mod4f.png",
-                "assets/collection_of_waste/flash-mod4b.png",
-                "assets/collection_of_waste/flash-mod5f.png",
-                "assets/collection_of_waste/flash-mod5b.png"
-              ]
-            }
-          },
-          {
-            "id": 9930,
-            "title": "Consequences of Unsafe Management of Medical Sharps Waste",
-            "description": "Identify the important areas in the images",
-            "progress": 0.0,
-            "type": "spotImage",
-            "data": {
-              "spotImages": [
-                {
-                  "imageUrl": "assets/spotMod4/hotspot-01.png",
-                  "positions": [
-                    {
-                      "x": 840.0,
-                      "y": 1860.0,
-                      "title": "",
-                      "description": " تلف نہ کرنے کی صورت میں اکثر و بیشتر بچوں کو سوئیوں سے لگنے والے زخموں کا سامنا کرنا پڑتا ہے۔ "
-                    },
-                    {
-                      "x": 700.0,
-                      "y": 3275.0,
-                      "title": "",
-                      "description": "اس کے علاوہ، تلف کرنے کے غیر محفوظ طریقے سے کچھ ایسی بیماریوں کا پھیلاؤ ممکن ہے جن سے بچاؤ کے لیے حفاظتی ٹیکہ جات کے پروگرام کام کر رہے ہیں"
-                    }
-                  ]
-                },
-                {
-                  "imageUrl": "assets/spotMod4/hotspot-02.png",
-                  "positions": [
-                    {
-                      "x": 722.0,
-                      "y": 1420.0,
-                      "title": "",
-                      "description": "کھلی ہوئی اور کم درجہ حرارت کی آگ میں جلانا ہوا میں زہریلے مواد کا باعث بنتا ہے۔ یہ طریقے صرف عارضی ہنگامی حل کے طور پر استعمال کیا جانا چاہئے جب کوئی اور حل دستیاب نہ ہوں۔"
-                    },
-                    {
-                      "x": 400.0,
-                      "y": 3000.0,
-                      "title": "",
-                      "description": "پانی میں استعمال شدہ سوئیاں اور سرنج پھینکنا قدرتی ماحول کو آلودہ اور جنگلی حیات کو نقصان پہنچا سکتا ہے۔"
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": 9940,
-            "title": "Methods of Medical Sharps Waste Disposal",
-            "description": "Welcome to Module 1",
-            "type": "comic",
-            "progress": 0.0,
-            "data": {
-              "images": [
-                "assets/disposal_comic/1.png",
-                "assets/disposal_comic/2.png",
-                "assets/disposal_comic/3.png",
-                "assets/disposal_comic/4.png"
-              ]
-            }
-          },
+
+
+
           {
             "id": 10000,
             "title": "RED Strategy Components",

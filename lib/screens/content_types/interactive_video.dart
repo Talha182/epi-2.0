@@ -94,27 +94,14 @@ class InteractiveVideoController extends GetxController {
       // ✅ Show completion message when reaching 100% (only once)
       if (watchedProgress >= 100.0 && !_hasShownCompletionMessage) {
         _hasShownCompletionMessage = true;
-        _showCompletionMessage();
       }
     }
   }
 
-  // ✅ Show completion message
-  void _showCompletionMessage() {
-    Get.snackbar(
-      'Congratulations!',
-      'You have completed this video!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-    );
-  }
 
   @override
   void onClose() {
-    _updateProgress(); // ✅ Final progress update on exit
+    _updateProgress();
     videoController.dispose();
     _controlsTimer?.cancel();
     super.onClose();

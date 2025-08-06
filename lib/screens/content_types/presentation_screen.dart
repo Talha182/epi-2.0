@@ -73,23 +73,10 @@ class _PresentationScreenState extends State<PresentationScreen> {
       // ✅ Show completion message when reaching 100% (only once)
       if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
         _hasShownCompletionMessage = true;
-        _showCompletionMessage();
       }
     }
   }
 
-  // ✅ Show completion message
-  void _showCompletionMessage() {
-    Get.snackbar(
-      'Congratulations!',
-      'You have completed this presentation!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-    );
-  }
 
   // ✅ Simplified exit method
   Future<void> _saveProgressAndExit() async {
@@ -185,9 +172,8 @@ class _PresentationScreenState extends State<PresentationScreen> {
               itemCount: widget.images.length,
               itemBuilder: (context, index) {
                 // ✅ Adjust index for RTL (reverse the images array)
-                int rtlIndex = widget.images.length - 1 - index;
                 return PhotoView(
-                  imageProvider: AssetImage(widget.images[rtlIndex]),
+                  imageProvider: AssetImage(widget.images[index]),
                   minScale: PhotoViewComputedScale.contained * 0.5,
                   maxScale: PhotoViewComputedScale.covered * 2.0,
                   initialScale: PhotoViewComputedScale.contained,
@@ -309,64 +295,8 @@ class _PresentationScreenState extends State<PresentationScreen> {
               ),
             ),
             // ✅ Complete button (positioned for RTL)
-            Positioned(
-              bottom: 20,
-              left: 20, // ✅ Moved to left for RTL
-              child: ValueListenableBuilder<int>(
-                valueListenable: _currentPageNotifier,
-                builder: (context, currentPage, child) {
-                  return currentPage == widget.images.length - 1
-                      ? ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ColorSys.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 10),
-                    ),
-                    onPressed: _saveProgressAndExit,
-                    child: const Text(
-                      'Complete', // ✅ You can change this to Arabic/Urdu text
-                      style: TextStyle(fontSize: 16),
-                      textDirection: TextDirection.rtl,
-                    ),
-                  )
-                      : const SizedBox.shrink();
-                },
-              ),
-            ),
-            // ✅ Completion status overlay (positioned for RTL)
-            Positioned(
-              top: 60,
-              left: 20, // ✅ Moved to left for RTL
-              child: Obx(() {
-                bool isCompleted = _contentController.isContentCompleted(widget.contentId);
-                return isCompleted
-                    ? Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.9),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    textDirection: TextDirection.rtl, // ✅ RTL for row
-                    children: const [
-                      Text(
-                        'Completed', // ✅ You can change this to Arabic/Urdu text
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Icon(Icons.check_circle, color: Colors.white, size: 16),
-                    ],
-                  ),
-                )
-                    : const SizedBox.shrink();
-              }),
-            ),
+
+
           ],
         ),
       ),

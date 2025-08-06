@@ -113,22 +113,8 @@ class _IsometricGameScreenState extends State<IsometricGameScreen> {
       // ✅ Show completion message when reaching 100% (only once)
       if (progressPercentage >= 100.0 && !_hasShownCompletionMessage) {
         _hasShownCompletionMessage = true;
-        _showCompletionMessage();
       }
     }
-  }
-
-  // ✅ Show completion message
-  void _showCompletionMessage() {
-    Get.snackbar(
-      'Congratulations!',
-      'You have completed the isometric game!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-    );
   }
 
   // ✅ Handle back button with progress save

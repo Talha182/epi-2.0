@@ -46,6 +46,7 @@ dependencies:
   path_provider: ^2.1.5
   permission_handler: ^12.0.0+1
   flutter_local_notifications: ^19.4.0
+  assets_cleaner: ^0.1.5+12
 
 dev_dependencies:
   flutter_test:

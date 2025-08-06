@@ -30,12 +30,13 @@ class AchievementsScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text("Achievements", style: appTheme.headlineSmall?.copyWith(color: ColorSys.primary),),
-                IconButton(
-                    onPressed: () {},
-                    icon: Icon(
-                      Icons.share_rounded,
-                      color: ColorSys.primary,
-                    ))
+                SizedBox()
+                // IconButton(
+                //     onPressed: () {},
+                //     icon: Icon(
+                //       Icons.share_rounded,
+                //       color: ColorSys.primary,
+                //     ))
               ],
             ),
             SizedBox(height: screenHeight * 0.02),
