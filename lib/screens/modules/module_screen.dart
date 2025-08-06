@@ -295,19 +295,13 @@ class ModuleScreen extends StatelessWidget {
 
     var moduleNumber = "Module ${moduleIndex + 1}";
 
-    Get.to(() => ContentScreen(
-          moduleId: moduleId,
-          moduleNumber: moduleNumber,
-        ));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      navigateToContentScreen(
-        type: type,
-        moduleNumber: moduleNumber,
-        contentId: contentId,
-        title: title,
-        data: data,
-      );
-    });
+    navigateToContentScreen(
+      type: type,
+      moduleNumber: moduleNumber,
+      contentId: contentId,
+      title: title,
+      data: data,
+    );
   }
 
   void navigateToContentScreen({
