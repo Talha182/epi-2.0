@@ -2,6 +2,8 @@ import 'package:epi/widgets/custom_showcase.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:showcaseview/showcaseview.dart';
 import '../../../utils/ColorsSys.dart';
 import 'package:epi/widgets/customAppBar.dart';
 import 'package:flip_card/flip_card.dart';
@@ -27,6 +29,7 @@ class FlashcardsScreen extends StatelessWidget {
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     final appTheme = Theme.of(context).textTheme;
+    final box = GetStorage();
 
     // Global keys for the showcases
     final GlobalKey bookmarkKey = GlobalKey();
@@ -36,6 +39,17 @@ class FlashcardsScreen extends StatelessWidget {
     final FlashcardsController controller = Get.put(
       FlashcardsController(contentId: contentId, totalCards: totalCards),
     );
+
+    // Check if this is the first visit to flashcards
+    bool isFirstVisitFlashcards = box.read('isFirstVisitFlashcards') ?? true;
+    if (isFirstVisitFlashcards) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future.delayed(const Duration(seconds: 1), () {
+          ShowCaseWidget.of(context).startShowCase([bookmarkKey, flashcardShowcaseKey]);
+        });
+      });
+      box.write('isFirstVisitFlashcards', false);
+    }
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -69,17 +83,18 @@ class FlashcardsScreen extends StatelessWidget {
                   ),
                   CustomShowcase(
                     description:
-                        "Got a tricky one? Bookmark it! In future you'll thank yourself.",
+                    "Got a tricky one? Bookmark it! In future you'll thank yourself.",
                     showcaseKey: bookmarkKey,
                     isRound: true,
                     imageIndex: 4,
+                    isFinished: false, // First showcase - show "Next"
                     overlayPadding: const EdgeInsets.all(8),
                     child: GestureDetector(
                       onTap: () => controller.toggleBookmark(
                           images, title), // ✅ This works
 
                       child: Obx(
-                        () => SvgPicture.asset(
+                            () => SvgPicture.asset(
                           controller.isBookmarked.value
                               ? 'assets/images/bookmark-filled.svg'
                               : 'assets/images/bookmark.svg',
@@ -98,10 +113,10 @@ class FlashcardsScreen extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Obx(
-                  () => Text(
+                      () => Text(
                     '${controller.currentIndex.value + 1} / $totalCards',
                     style:
-                        appTheme.bodySmall?.copyWith(color: ColorSys.primary),
+                    appTheme.bodySmall?.copyWith(color: ColorSys.primary),
                   ),
                 ),
               ),
@@ -110,7 +125,7 @@ class FlashcardsScreen extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Obx(
-                () => LinearProgressIndicator(
+                    () => LinearProgressIndicator(
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(10),
                   backgroundColor: ColorSys.primaryLight,
@@ -124,24 +139,25 @@ class FlashcardsScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Obx(() => IconButton(
-                        icon: Icon(
-                          Icons.chevron_left,
-                          size: screenWidth * 0.06,
-                          color: controller.currentIndex.value > 0
-                              ? ColorSys.primary
-                              : Colors.grey,
-                        ),
-                        onPressed: controller.currentIndex.value > 0
-                            ? controller.previousCard
-                            : null,
-                      )),
+                    icon: Icon(
+                      Icons.chevron_left,
+                      size: screenWidth * 0.06,
+                      color: controller.currentIndex.value > 0
+                          ? ColorSys.primary
+                          : Colors.grey,
+                    ),
+                    onPressed: controller.currentIndex.value > 0
+                        ? controller.previousCard
+                        : null,
+                  )),
                   Expanded(
                     child: CustomShowcase(
                       description:
-                          "Flashcards! Tap! Swipe or just poke anywhere...I’m sure something will happen.",
+                      "Flashcards! Tap! Swipe or just poke anywhere...I'm sure something will happen.",
                       showcaseKey: flashcardShowcaseKey,
                       isRound: false,
                       imageIndex: 3,
+                      isFinished: true, // Last showcase - show "Finish"
                       overlayPadding: EdgeInsets.all(8),
                       child: SizedBox(
                         height: screenHeight * 0.6,
@@ -156,7 +172,7 @@ class FlashcardsScreen extends StatelessWidget {
                           itemBuilder: (context, index) {
                             // Create a new GlobalKey for each FlipCard instance
                             GlobalKey<FlipCardState> flipKey =
-                                GlobalKey<FlipCardState>();
+                            GlobalKey<FlipCardState>();
                             return FlipCard(
                               key: flipKey,
                               onFlip: controller.onCardFlipped,
@@ -172,12 +188,12 @@ class FlashcardsScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20),
                                 child: (index * 2 + 1 < images.length)
                                     ? Image.asset(
-                                        images[index * 2 + 1],
-                                        fit: BoxFit.contain,
-                                        width: screenWidth,
-                                      )
+                                  images[index * 2 + 1],
+                                  fit: BoxFit.contain,
+                                  width: screenWidth,
+                                )
                                     : const Center(
-                                        child: Text('No Back Image')),
+                                    child: Text('No Back Image')),
                               ),
                             );
                           },
@@ -186,21 +202,21 @@ class FlashcardsScreen extends StatelessWidget {
                     ),
                   ),
                   Obx(() => IconButton(
-                        icon: Icon(
-                          Icons.chevron_right,
-                          size: screenWidth * 0.06,
-                          color: (controller.isFlipped.value &&
-                                  controller.currentIndex.value <
-                                      controller.totalCards - 1)
-                              ? ColorSys.primary
-                              : Colors.grey,
-                        ),
-                        onPressed: (controller.isFlipped.value &&
-                                controller.currentIndex.value <
-                                    controller.totalCards - 1)
-                            ? controller.nextCard
-                            : null,
-                      )),
+                    icon: Icon(
+                      Icons.chevron_right,
+                      size: screenWidth * 0.06,
+                      color: (controller.isFlipped.value &&
+                          controller.currentIndex.value <
+                              controller.totalCards - 1)
+                          ? ColorSys.primary
+                          : Colors.grey,
+                    ),
+                    onPressed: (controller.isFlipped.value &&
+                        controller.currentIndex.value <
+                            controller.totalCards - 1)
+                        ? controller.nextCard
+                        : null,
+                  )),
                 ],
               ),
             ),
@@ -208,17 +224,17 @@ class FlashcardsScreen extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Obx(
-                () => ElevatedButton(
+                    () => ElevatedButton(
                   onPressed: controller.isFlipped.value
                       ? () async {
-                          if (controller.currentIndex.value ==
-                              controller.totalCards - 1) {
-                            await controller.saveProgressAndExit();
-                            Get.back();
-                          } else {
-                            controller.nextCard();
-                          }
-                        }
+                    if (controller.currentIndex.value ==
+                        controller.totalCards - 1) {
+                      await controller.saveProgressAndExit();
+                      Get.back();
+                    } else {
+                      controller.nextCard();
+                    }
+                  }
                       : null,
 
                   style: ElevatedButton.styleFrom(
@@ -236,7 +252,7 @@ class FlashcardsScreen extends StatelessWidget {
                         .bodyLarge
                         ?.copyWith(color: Colors.white),
                   ),
-                  
+
                 ),
               ),
             ),

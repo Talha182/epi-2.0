@@ -625,7 +625,7 @@ class _ColdChainGameState extends State<ColdChainGame> {
                 style: Theme
                     .of(context)
                     .textTheme
-                    .titleLarge
+                    .titleSmall
                     ?.copyWith(
                     fontFamily: "UrduType", color: ColorSys.primary)),
             Expanded(
