@@ -30,28 +30,7 @@ class CustomShowcase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const textStyle = TextStyle(fontSize: 16, color: Colors.white);
-    final maxTextWidth = MediaQuery.of(context).size.width * 0.7;
-    final textSpan = TextSpan(text: description, style: textStyle);
-    final textPainter = TextPainter(
-      text: textSpan,
-      textDirection: TextDirection.ltr,
-      maxLines: null,
-    );
-    textPainter.layout(maxWidth: maxTextWidth);
     final appTheme = Theme.of(context).textTheme;
-    final textHeight = textPainter.size.height;
-    const buttonHeight = 48.0;
-    const padding = 100.0;
-
-    final containerHeight = textHeight + buttonHeight + padding;
-    final containerWidth = textPainter.size.width + padding;
-    final RenderBox? renderBox =
-        showcaseKey.currentContext?.findRenderObject() as RenderBox?;
-    final Offset targetPosition =
-        renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
-
-    final offsetY = showAbove ? targetPosition.dy - containerHeight - 30 : 0.0;
 
     String getImagePath() {
       switch (imageIndex) {
@@ -82,105 +61,105 @@ class CustomShowcase extends StatelessWidget {
           : BorderRadius.all(Radius.circular(borderRadius!)),
       targetPadding: overlayPadding,
       key: showcaseKey,
-      container: Transform.translate(
-        offset: Offset(0, offsetY),
-        child: Container(
-          padding: const EdgeInsets.all(8.0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: ColorSys.colorBlue1000, width: 2),
-            borderRadius: BorderRadius.circular(10.0),
-          ),
-          child: Row(
-            children: [
-              Flexible(
-                flex: 1,
-                child: Image.asset(
-                  width: 80,
-                  height: 80,
-                  getImagePath(),
-                ),
+      height: 150, // Fixed height for the showcase container
+      width: MediaQuery.of(context).size.width * 0.8, // 80% of screen width
+      container: Container(
+        padding: const EdgeInsets.all(8.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: ColorSys.colorBlue1000, width: 2),
+          borderRadius: BorderRadius.circular(10.0),
+        ),
+        child: Row(
+          children: [
+            Flexible(
+              flex: 1,
+              child: Image.asset(
+                width: 80,
+                height: 80,
+                getImagePath(),
               ),
-              Flexible(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      description,
-                      style: appTheme.labelSmall
-                          ?.copyWith(color: ColorSys.textGrey),
-                      textAlign: TextAlign.left,
-                      softWrap: true,
-                      overflow: TextOverflow.visible,
-                    ),
-                    const SizedBox(height: 20),
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              ShowCaseWidget.of(context).dismiss();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 5, horizontal: 25),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: ColorSys.primary),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                "Skip",
-                                style: appTheme.labelSmall
-                                    ?.copyWith(color: ColorSys.primary),
-                              ),
+            ),
+            Flexible(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    description,
+                    style: appTheme.labelSmall
+                        ?.copyWith(color: ColorSys.textGrey),
+                    textAlign: TextAlign.left,
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                  ),
+                  const SizedBox(height: 20),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            ShowCaseWidget.of(context).dismiss();
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 5, horizontal: 25),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: ColorSys.primary),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              "Skip",
+                              style: appTheme.labelSmall
+                                  ?.copyWith(color: ColorSys.primary),
                             ),
                           ),
-                          const SizedBox(width: 5),
-                          GestureDetector(
-                            onTap: () {
-                              if (onNext != null) {
-                                onNext!();
-                                ShowCaseWidget.of(context).next();
-                              } else {
-                                ShowCaseWidget.of(context).next();
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 6, horizontal: 25),
-                              decoration: BoxDecoration(
-                                color: ColorSys.colorBlue1000,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                isFinished! ? "Finish" : "Next",
-                                style: appTheme.labelSmall
-                                    ?.copyWith(color: Colors.white),
-                              ),
+                        ),
+                        const SizedBox(width: 5),
+                        GestureDetector(
+                          onTap: () {
+                            if (onNext != null) {
+                              onNext!();
+                            }
+                            if (isFinished == true) {
+                              ShowCaseWidget.of(context).dismiss();
+                            } else {
+                              ShowCaseWidget.of(context).next();
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 6, horizontal: 25),
+                            decoration: BoxDecoration(
+                              color: ColorSys.colorBlue1000,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                          )
-                        ],
-                      ),
-                    )
-                  ],
-                ),
+                            child: Text(
+                              isFinished! ? "Finish" : "Next",
+                              style: appTheme.labelSmall
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  )
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       overlayColor: Colors.black,
-      overlayOpacity: 0.85, // Increased opacity for better visibility
+      overlayOpacity: 0.85,
       targetShapeBorder: isRound
           ? const CircleBorder()
           : RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius!),
-            ),
-      height: containerHeight,
-      width: containerWidth,
+        borderRadius: BorderRadius.circular(borderRadius!),
+      ),
       child: child,
     );
   }

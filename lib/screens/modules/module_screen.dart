@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:showcaseview/showcaseview.dart';
+import '../../utils/showcase_keys.dart';
 import '../content_types/drag_drop_grid_screen.dart';
 import '../content_types/map_game.dart';
 import '../../models/content_model.dart';
@@ -21,13 +22,11 @@ import '../content_types/knog_game.dart';
 import 'module_controller.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
-final GlobalKey navbarKey = GlobalKey();
 final ContentController contentController = Get.put(ContentController());
 
 class ModuleScreen extends StatelessWidget {
   ModuleScreen({super.key});
   final ModuleController controller = Get.put(ModuleController());
-  final GlobalKey moduleCardKey = GlobalKey();
   final box = GetStorage();
   @override
   Widget build(BuildContext context) {
@@ -71,11 +70,17 @@ class ModuleScreen extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                "Hi, $userName",
-                                style: appTheme.titleLarge?.copyWith(
-                                  color: ColorSys.primary,
-                                  overflow: TextOverflow.ellipsis,
+                              TextButton(
+                                onPressed: (){
+                                  ShowCaseWidget.of(context).startShowCase([moduleCardKey, navbarKey]);
+
+                                },
+                                child: Text(
+                                  "Hi, $userName",
+                                  style: appTheme.titleLarge?.copyWith(
+                                    color: ColorSys.primary,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ),
                               contentController.getLastVisitedContent() != null
@@ -261,7 +266,6 @@ class ModuleScreen extends StatelessWidget {
               imageIndex: 1,
               showcaseKey: moduleCardKey,
               description: "Ooo learning! Tap a module to start",
-              isFinished: true,
               child: moduleCardContent,
             )
           : moduleCardContent,
