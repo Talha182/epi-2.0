@@ -34,7 +34,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
   final ContentController _contentController = Get.find<ContentController>();
   final BookmarkController _bookmarkController = Get.find<BookmarkController>();
   final box = GetStorage();
-  bool _hasShownCompletionMessage = false; // ✅ Prevent multiple completion messages
+  bool _hasShownCompletionMessage = false;
 
   @override
   void initState() {
@@ -153,151 +153,153 @@ class _PresentationScreenState extends State<PresentationScreen> {
         onBackPressed: _saveProgressAndExit,
       ),
       // ✅ Apply RTL only to the body content
-      body: Directionality(
-        textDirection: TextDirection.rtl,
-        child: widget.images.isEmpty
-            ? Center(
-          child: Text(
-            'No slides available',
-            style: TextStyle(color: ColorSys.primary, fontSize: 18),
-            textDirection: TextDirection.rtl, // ✅ Explicit RTL for text
-          ),
-        )
-            : Stack(
-          children: [
-            PageView.builder(
-              physics: NeverScrollableScrollPhysics(),
-              controller: _pageController,
-              scrollDirection: Axis.horizontal,
-              itemCount: widget.images.length,
-              itemBuilder: (context, index) {
-                // ✅ Adjust index for RTL (reverse the images array)
-                return PhotoView(
-                  imageProvider: AssetImage(widget.images[index]),
-                  minScale: PhotoViewComputedScale.contained * 0.5,
-                  maxScale: PhotoViewComputedScale.covered * 2.0,
-                  initialScale: PhotoViewComputedScale.contained,
-                  backgroundDecoration: const BoxDecoration(
-                    color: Colors.white,
-                  ),
-                  loadingBuilder: (context, event) => Center(
-                    child: CircularProgressIndicator(
-                      color: ColorSys.primary,
-                      value: event == null
-                          ? 0
-                          : event.cumulativeBytesLoaded /
-                          event.expectedTotalBytes!,
+      body: SafeArea(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: widget.images.isEmpty
+              ? Center(
+            child: Text(
+              'No slides available',
+              style: TextStyle(color: ColorSys.primary, fontSize: 18),
+              textDirection: TextDirection.rtl, // ✅ Explicit RTL for text
+            ),
+          )
+              : Stack(
+            children: [
+              PageView.builder(
+                physics: NeverScrollableScrollPhysics(),
+                controller: _pageController,
+                scrollDirection: Axis.horizontal,
+                itemCount: widget.images.length,
+                itemBuilder: (context, index) {
+                  // ✅ Adjust index for RTL (reverse the images array)
+                  return PhotoView(
+                    imageProvider: AssetImage(widget.images[index]),
+                    minScale: PhotoViewComputedScale.contained * 0.5,
+                    maxScale: PhotoViewComputedScale.covered * 2.0,
+                    initialScale: PhotoViewComputedScale.contained,
+                    backgroundDecoration: const BoxDecoration(
+                      color: Colors.white,
                     ),
-                  ),
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.error_outline,
-                          size: 64,
-                          color: Colors.grey[400],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Failed to load image',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey[600],
-                          ),
-                          textDirection: TextDirection.rtl, // ✅ RTL for error text
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: ValueListenableBuilder<int>(
-                valueListenable: _currentPageNotifier,
-                builder: (context, currentPage, child) {
-                  return LinearProgressIndicator(
-                    value: widget.images.isEmpty
-                        ? 0
-                        : (currentPage + 1) / widget.images.length,
-                    backgroundColor: Colors.grey.shade300,
-                    color: ColorSys.primary,
-                    minHeight: 5,
-                  );
-                },
-              ),
-            ),
-            // ✅ Left arrow now goes to next slide (RTL behavior)
-            Positioned(
-              left: 10,
-              top: 0,
-              bottom: 0,
-              child: ValueListenableBuilder<int>(
-                valueListenable: _currentPageNotifier,
-                builder: (context, currentPage, child) {
-                  return currentPage < widget.images.length - 1
-                      ? IconButton(
-                    icon: Icon(Icons.arrow_forward,
-                        color: ColorSys.primary, size: 40),
-                    onPressed: _nextSlide, // ✅ Left arrow = next in RTL
-                  )
-                      : const SizedBox.shrink();
-                },
-              ),
-            ),
-            // ✅ Right arrow now goes to previous slide (RTL behavior)
-            Positioned(
-              right: 10,
-              top: 0,
-              bottom: 0,
-              child: ValueListenableBuilder<int>(
-                valueListenable: _currentPageNotifier,
-                builder: (context, currentPage, child) {
-                  return currentPage > 0
-                      ? IconButton(
-                    icon: Icon(Icons.arrow_back,
-                        color: ColorSys.primary, size: 40),
-                    onPressed: _previousSlide, // ✅ Right arrow = previous in RTL
-                  )
-                      : const SizedBox.shrink();
-                },
-              ),
-            ),
-            // ✅ Show slide counter (positioned for RTL)
-            Positioned(
-              bottom: 20,
-              right: 20, // ✅ Moved to right for RTL
-              child: ValueListenableBuilder<int>(
-                valueListenable: _currentPageNotifier,
-                builder: (context, currentPage, child) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      '${currentPage + 1} / ${widget.images.length}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                    loadingBuilder: (context, event) => Center(
+                      child: CircularProgressIndicator(
+                        color: ColorSys.primary,
+                        value: event == null
+                            ? 0
+                            : event.cumulativeBytesLoaded /
+                            event.expectedTotalBytes!,
                       ),
-                      textDirection: TextDirection.rtl, // ✅ RTL for counter
+                    ),
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 64,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Failed to load image',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                            textDirection: TextDirection.rtl, // ✅ RTL for error text
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
               ),
-            ),
-            // ✅ Complete button (positioned for RTL)
-
-
-          ],
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _currentPageNotifier,
+                  builder: (context, currentPage, child) {
+                    return LinearProgressIndicator(
+                      value: widget.images.isEmpty
+                          ? 0
+                          : (currentPage + 1) / widget.images.length,
+                      backgroundColor: Colors.grey.shade300,
+                      color: ColorSys.primary,
+                      minHeight: 5,
+                    );
+                  },
+                ),
+              ),
+              // ✅ Left arrow now goes to next slide (RTL behavior)
+              Positioned(
+                left: 10,
+                top: 0,
+                bottom: 0,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _currentPageNotifier,
+                  builder: (context, currentPage, child) {
+                    return currentPage < widget.images.length - 1
+                        ? IconButton(
+                      icon: Icon(Icons.arrow_forward,
+                          color: ColorSys.primary, size: 40),
+                      onPressed: _nextSlide, // ✅ Left arrow = next in RTL
+                    )
+                        : const SizedBox.shrink();
+                  },
+                ),
+              ),
+              // ✅ Right arrow now goes to previous slide (RTL behavior)
+              Positioned(
+                right: 10,
+                top: 0,
+                bottom: 0,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _currentPageNotifier,
+                  builder: (context, currentPage, child) {
+                    return currentPage > 0
+                        ? IconButton(
+                      icon: Icon(Icons.arrow_back,
+                          color: ColorSys.primary, size: 40),
+                      onPressed: _previousSlide, // ✅ Right arrow = previous in RTL
+                    )
+                        : const SizedBox.shrink();
+                  },
+                ),
+              ),
+              // ✅ Show slide counter (positioned for RTL)
+              Positioned(
+                bottom: 20,
+                right: 20, // ✅ Moved to right for RTL
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _currentPageNotifier,
+                  builder: (context, currentPage, child) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.7),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        '${currentPage + 1} / ${widget.images.length}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textDirection: TextDirection.rtl, // ✅ RTL for counter
+                      ),
+                    );
+                  },
+                ),
+              ),
+              // ✅ Complete button (positioned for RTL)
+        
+        
+            ],
+          ),
         ),
       ),
     );
